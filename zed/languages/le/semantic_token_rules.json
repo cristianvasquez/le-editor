@@ -1,0 +1,43 @@
+[
+  {
+    "token_type": "leVariable",
+    "foreground_color": "#d08770"
+  },
+  {
+    "token_type": "leShort",
+    "foreground_color": "#ebcb8b"
+  },
+  {
+    "token_type": "leRelation",
+    "foreground_color": "#e5e9f0"
+  },
+  {
+    "token_type": "leValue",
+    "foreground_color": "#a3be8c"
+  },
+  {
+    "token_type": "leNumber",
+    "foreground_color": "#b48ead"
+  },
+  {
+    "token_type": "leStructure",
+    "foreground_color": "#81a1c1"
+  },
+  {
+    "token_type": "leNegation",
+    "foreground_color": "#bf616a"
+  },
+  {
+    "token_type": "leFunction",
+    "foreground_color": "#7bd88f"
+  },
+  {
+    "token_type": "lePunctuation",
+    "foreground_color": "#8b888f"
+  },
+  {
+    "token_type": "leComment",
+    "foreground_color": "#69676c",
+    "font_style": "italic"
+  }
+]

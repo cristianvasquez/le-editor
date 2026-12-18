@@ -1,0 +1,12 @@
+name = "Logical English"
+grammar = "le"
+path_suffixes = ["le"]
+line_comments = ["% ", "# "]
+block_comment = { start = "/*", prefix = "", end = "*/", tab_size = 1 }
+tab_size = 4
+# No pair for "*" (it also multiplies) or "'" (it is also an apostrophe).
+brackets = [
+  { start = "[", end = "]", close = true, newline = false },
+  { start = "(", end = ")", close = true, newline = false },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+]

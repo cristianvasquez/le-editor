@@ -1,0 +1,9 @@
+the target language is: prolog.
+
+the templates are:
+    % A comment before the template, with *stars* and words.
+    *a person* is happy.
+
+the knowledge base people includes:
+
+Ann is happy.

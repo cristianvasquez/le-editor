@@ -1,0 +1,108 @@
+% A fictional social assistance case in Diemen uses a national norm and
+% a municipal reduction. Conduct category 2 brings a reduction of 30
+% percent for one month. The example keeps hundredths of a euro cent and
+% also derives the general rules for the statement of reasons and objection.
+% Sources: Participatiewet art. 8, 21 and 43, Afstemmingsverordening Diemen
+% 2015 art. 9, and Awb art. 3:46 and 6:7.
+% https://wetten.overheid.nl/BWBR0015703/2022-04-01
+% https://lokaleregelgeving.overheid.nl/CVDR345917/1
+% https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240501/
+
+the target language is: prolog.
+
+the templates are:
+    *a case* is assessed on *a date* in *a municipality*,
+    *a case* concerns a single person aged *an age* years,
+    *a case* has the pension status *a status*,
+    *a case* has conduct category *a category*,
+    *a scheme* applies in *a municipality* from *a start date*,
+    *a scheme* sets in *an article* for category *a category* a reduction of *a percentage* percent for *a duration* month,
+    *a case* meets article 21 of the Participation Act in the model,
+    *a case* has under article 21 a norm of *a norm* euro cents,
+    *a case* gets under article 8 via *an article* a reduction of *a percentage* percent for *a duration* month,
+    *a case* gets under article 43 a reduction of *an amount* hundredths of a euro cent,
+    *a case* gets under article 43 a benefit of *an amount* hundredths of a euro cent,
+    *a case* must be reasoned on the basis of *an article*,
+    *a case* gets an objection period of *a number* weeks on the basis of *an article*.
+
+the knowledge base assistance includes:
+
+% The example uses the norm of the chosen national rules.
+D meets article 21 of the Participation Act in the model
+    if D concerns a single person aged L years
+    and L >= 21
+    and D has the pension status below-pension-age.
+
+D has under article 21 a norm of 109171 euro cents
+    if D meets article 21 of the Participation Act in the model.
+
+% Article 8 lets the municipal regulation fill in the reduction and its duration.
+Diemen-2015 applies in GM0384 from 2015-01-01.
+Diemen-2015 sets in "Diemen art. 9" for category 1 a reduction of 5 percent for 1 month.
+Diemen-2015 sets in "Diemen art. 9" for category 2 a reduction of 30 percent for 1 month.
+
+D gets under article 8 via A a reduction of P percent for N month
+    if D is assessed on T in M
+    and R applies in M from S
+    and S is before or equal to T
+    and D has conduct category C
+    and R sets in A for category C a reduction of P percent for N month.
+
+% Norm times percentage gives the amount in hundredths of a euro cent.
+D gets under article 43 a reduction of B hundredths of a euro cent
+    if D has under article 21 a norm of G euro cents
+    and D gets under article 8 via A a reduction of P percent for N month
+    and B = G * P.
+
+D gets under article 43 a benefit of B hundredths of a euro cent
+    if D has under article 21 a norm of G euro cents
+    and D gets under article 43 a reduction of V hundredths of a euro cent
+    and B = G * 100 - V.
+
+D must be reasoned on the basis of "Awb 3:46"
+    if D gets under article 43 a benefit of B hundredths of a euro cent.
+
+D gets an objection period of 6 weeks on the basis of "Awb 6:7"
+    if D gets under article 43 a benefit of B hundredths of a euro cent.
+
+scenario Diemen is:
+    dossier-Diemen is assessed on 2024-06-01 in GM0384.
+    dossier-Diemen concerns a single person aged 35 years.
+    dossier-Diemen has the pension status below-pension-age.
+    dossier-Diemen has conduct category 2.
+    test expects answers ["dossier-Diemen meets article 21 of the Participation Act in the model"].
+    measure expects answers ["dossier-Diemen gets under article 8 via Diemen art. 9 a reduction of 30 percent for 1 month"].
+    reduction expects answers ["dossier-Diemen gets under article 43 a reduction of 3275130 hundredths of a euro cent"].
+    benefit expects answers ["dossier-Diemen gets under article 43 a benefit of 7641970 hundredths of a euro cent"].
+    reasons expects answers ["dossier-Diemen must be reasoned on the basis of Awb 3:46"].
+    objection expects answers ["dossier-Diemen gets an objection period of 6 weeks on the basis of Awb 6:7"].
+
+scenario category-1 is:
+    dossier-lichter is assessed on 2024-06-01 in GM0384.
+    dossier-lichter concerns a single person aged 35 years.
+    dossier-lichter has the pension status below-pension-age.
+    dossier-lichter has conduct category 1.
+    test expects answers ["dossier-lichter meets article 21 of the Participation Act in the model"].
+    measure expects answers ["dossier-lichter gets under article 8 via Diemen art. 9 a reduction of 5 percent for 1 month"].
+    reduction expects answers ["dossier-lichter gets under article 43 a reduction of 545855 hundredths of a euro cent"].
+    benefit expects answers ["dossier-lichter gets under article 43 a benefit of 10371245 hundredths of a euro cent"].
+    reasons expects answers ["dossier-lichter must be reasoned on the basis of Awb 3:46"].
+    objection expects answers ["dossier-lichter gets an objection period of 6 weeks on the basis of Awb 6:7"].
+
+query test is:
+    which case meets article 21 of the Participation Act in the model.
+
+query measure is:
+    which case gets under article 8 via which article a reduction of which percentage percent for which duration month.
+
+query reduction is:
+    which case gets under article 43 a reduction of which amount hundredths of a euro cent.
+
+query benefit is:
+    which case gets under article 43 a benefit of which amount hundredths of a euro cent.
+
+query reasons is:
+    which case must be reasoned on the basis of which article.
+
+query objection is:
+    which case gets an objection period of which number weeks on the basis of which article.

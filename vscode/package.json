@@ -1,0 +1,140 @@
+{
+  "name": "vscode-le",
+  "displayName": "Logical English",
+  "description": "Error messages, navigation and highlighting for Logical English (.le)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianvasquez/le-editor.git",
+    "directory": "vscode"
+  },
+  "publisher": "cristianvasquez",
+  "version": "0.0.1",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "vscode": "^1.91.0",
+    "node": ">=22"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:le"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "le",
+        "aliases": [
+          "Logical English",
+          "le"
+        ],
+        "extensions": [
+          ".le"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "leVariable",
+        "description": "Logical English: A place or a variable"
+      },
+      {
+        "id": "leShort",
+        "description": "Logical English: The short name of a variable"
+      },
+      {
+        "id": "leRelation",
+        "description": "Logical English: The fixed words of a template"
+      },
+      {
+        "id": "leValue",
+        "description": "Logical English: A name or a text"
+      },
+      {
+        "id": "leNumber",
+        "description": "Logical English: A number or a date"
+      },
+      {
+        "id": "leStructure",
+        "description": "Logical English: A header, connective or operator"
+      },
+      {
+        "id": "leNegation",
+        "description": "Logical English: A negation"
+      },
+      {
+        "id": "leFunction",
+        "description": "Logical English: A built-in function"
+      },
+      {
+        "id": "lePunctuation",
+        "description": "Logical English: Punctuation"
+      },
+      {
+        "id": "leComment",
+        "description": "Logical English: A comment"
+      }
+    ],
+    "configurationDefaults": {
+      "[le]": {
+        "editor.semanticHighlighting.enabled": true
+      },
+      "editor.semanticTokenColorCustomizations": {
+        "rules": {
+          "leVariable": {
+            "foreground": "#d08770"
+          },
+          "leShort": {
+            "foreground": "#ebcb8b"
+          },
+          "leRelation": {
+            "foreground": "#e5e9f0"
+          },
+          "leValue": {
+            "foreground": "#a3be8c"
+          },
+          "leNumber": {
+            "foreground": "#b48ead"
+          },
+          "leStructure": {
+            "foreground": "#81a1c1"
+          },
+          "leNegation": {
+            "foreground": "#bf616a"
+          },
+          "leFunction": {
+            "foreground": "#7bd88f"
+          },
+          "lePunctuation": {
+            "foreground": "#8b888f"
+          },
+          "leComment": {
+            "foreground": "#69676c",
+            "italic": true
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "sync": "node scripts/sync.mjs",
+    "test": "node scripts/sync.mjs --check",
+    "verify": "pnpm typecheck && pnpm build && pnpm test",
+    "smoke": "pnpm build && node scripts/smoke.mjs",
+    "package": "pnpm build && vsce package --no-dependencies -o dist/vscode-le.vsix",
+    "install-extension": "pnpm package && code --install-extension dist/vscode-le.vsix --force"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}

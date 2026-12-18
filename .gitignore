@@ -1,0 +1,8 @@
+.kata.local.toml
+# roborev snapshots
+/.roborev/
+node_modules/
+dist/
+zed/target/
+zed/grammars/
+zed/*.wasm

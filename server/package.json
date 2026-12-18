@@ -1,0 +1,39 @@
+{
+  "name": "le-language-server",
+  "version": "0.1.0",
+  "description": "Language server for Logical English (LE)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianvasquez/le-editor.git",
+    "directory": "server"
+  },
+  "type": "commonjs",
+  "bin": {
+    "le-language-server": "dist/server.cjs"
+  },
+  "files": [
+    "dist/server.cjs",
+    "dist/third-party-notices.txt"
+  ],
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "verify": "pnpm typecheck && pnpm build && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "eyemind": "1.0.1",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "1.0.16",
+    "web-tree-sitter": "0.27.3"
+  }
+}

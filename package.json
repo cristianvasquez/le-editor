@@ -1,0 +1,26 @@
+{
+  "name": "le-editor",
+  "private": true,
+  "description": "Language server and editor extensions (VS Code, Zed) for Logical English (LE)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianvasquez/le-editor.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter le-language-server build && pnpm --filter vscode-le build",
+    "typecheck": "pnpm --filter le-language-server typecheck && pnpm --filter vscode-le typecheck",
+    "test": "pnpm --filter le-language-server test && pnpm --filter vscode-le test",
+    "verify": "pnpm --filter le-language-server verify && pnpm --filter vscode-le verify",
+    "smoke:vscode": "pnpm --filter vscode-le smoke",
+    "sync:vscode": "pnpm --filter vscode-le sync",
+    "install:vscode": "pnpm --filter vscode-le install-extension",
+    "sync:zed": "node zed/scripts/sync.mjs",
+    "sync-grammar": "node scripts/sync-grammar.mjs",
+    "update-plugins": "node scripts/update-plugins.mjs"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

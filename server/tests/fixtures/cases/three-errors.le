@@ -1,0 +1,13 @@
+the target language is: prolog.
+
+the templates are:
+    *a person* is happy,
+    *a person* likes *a thing*.
+
+the knowledge base people includes:
+
+Ann is happy.
+Ben is hapy.
+Ann likes tea.
+Carl likse coffee.
+Dan lieks water.

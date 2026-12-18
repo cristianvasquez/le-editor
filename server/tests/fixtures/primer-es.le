@@ -1,0 +1,328 @@
+% Introducción al Español Lógico: Logical English (LE) con palabras españolas.
+%
+% Este archivo es la versión española de primer-en.le. Tiene las mismas lecciones y
+% los mismos hechos. Las respuestas son iguales, pero la lección 9 usa decimales.
+% Abra los dos archivos lado a lado. Los comentarios explican sobre todo lo que es
+% diferente en español.
+%
+%     pnpm exec eyemind examples/primer-es.le             las respuestas
+%     pnpm exec eyemind --explain examples/primer-es.le   las respuestas con las razones
+%
+% "Spec 18" es la sección 18 de la especificación, con las palabras de cada lengua:
+%     https://eyereasoner.github.io/eyemind/LE-SPEC
+
+
+% ----- Lección 1. Qué cambia con la lengua, y qué no (spec 2 y 18) -----
+%
+% Hay dos clases de palabras:
+%
+%   1. Las palabras fijas de LE. La especificación da su traducción:
+%
+%        the templates are:                 las plantillas son:
+%        the knowledge base NAME includes:  la base de conocimiento NAME incluye:
+%        scenario NAME is:                  escenario NAME es:
+%        query NAME is:                     consulta NAME es:
+%        if, and, or                        si, y, o
+%        a topic, the topic, which topic    un tema, el tema, qué tema
+%        it is not the case that            no es el caso que
+%        for all cases in which             para todos los casos en que
+%        expects answers                    espera respuestas
+%
+%   2. Las palabras de las plantillas. El autor las escribe. LE no las traduce:
+%      "explains" y "explica" son dos relaciones diferentes.
+%
+% No cambian: el significado de las reglas, la sangría, los operadores (= > *), las
+% fechas (2026-03-31) y el motor. La opción --program escribe el programa compilado.
+% La misma regla tiene la misma forma en las dos lenguas. Solo cambian los nombres.
+%
+% Una ejecución tiene una sola lengua. eyemind rechaza un archivo inglés y un
+% archivo español en la misma ejecución.
+%
+% La primera oración elige la lengua. Las respuestas y las explicaciones usan
+% también esa lengua.
+
+el lenguaje objetivo es: prolog.
+
+
+% ----- Lección 2. Plantillas (spec 3) -----
+%
+% Un lugar es una frase entre asteriscos. Una oración que no corresponde a ninguna
+% plantilla es un error.
+
+las plantillas son:
+    la sección *un número* explica *un tema*,
+    para aprender *un tema* necesitas *un segundo tema*.
+
+
+% ----- Lección 3. Hechos y consultas (spec 4, 5 y 10) -----
+
+la base de conocimiento introducción incluye:
+
+la sección 3 explica plantillas.
+la sección 5 explica hechos.
+la sección 5 explica reglas.
+la sección 6 explica funciones.
+la sección 7 explica negación.
+la sección 11 explica suposiciones.
+la sección 12 explica cambios mínimos.
+la sección 13 explica datos RDF.
+
+para aprender hechos necesitas plantillas.
+para aprender reglas necesitas hechos.
+para aprender negación necesitas reglas.
+para aprender funciones necesitas reglas.
+para aprender suposiciones necesitas negación.
+para aprender cambios mínimos necesitas suposiciones.
+para aprender datos RDF necesitas hechos.
+
+consulta hechos es:
+    la sección 5 explica qué tema.
+
+
+% ----- Lección 4. Reglas y variables (spec 4, 5 y 18.3) -----
+%
+% "un" o "una" introduce una variable. "el" o "la" se refiere a ella.
+%
+% Trampa del español: LE no conoce las contracciones "del" y "al". Con la plantilla
+% "*un tema* va antes de *un segundo tema*", la condición "el tema va antes del
+% segundo tema" no corresponde a la plantilla. Hay tres soluciones:
+%
+%   - una plantilla sin "de" o "a" antes de un lugar, como aquí: "antes que"
+%   - el nombre corto de la variable: "un segundo tema S", y después "antes de S"
+%   - escribir "de el segundo tema"
+%
+% Escriba una condición en cada línea. Si dos condiciones están en la misma línea y
+% la segunda no corresponde a una plantilla, su texto puede pasar a ser parte de un
+% nombre de la primera. Entonces no hay respuestas, y tampoco hay un error.
+
+las plantillas son:
+    aprendes *un tema* antes que *un segundo tema*.
+
+la base de conocimiento introducción incluye:
+
+aprendes un tema antes que un segundo tema
+    si para aprender el segundo tema necesitas el tema.
+
+aprendes un tema antes que un segundo tema
+    si para aprender el segundo tema necesitas un tercer tema
+    y aprendes el tema antes que el tercer tema.
+
+consulta reglas es:
+    aprendes qué tema antes que negación.
+
+
+% ----- Lección 5. "y" y "o" (spec 5) -----
+%
+% La sangría agrupa las condiciones, como en inglés. Esta regla significa:
+% extensión, o (sección y número > 11).
+
+las plantillas son:
+    *un tema* es una extensión de *un sistema*,
+    *un tema* queda para después.
+
+la base de conocimiento introducción incluye:
+
+datos RDF es una extensión de eyemind.
+
+un tema queda para después
+    si el tema es una extensión de un sistema
+    o la sección un número explica el tema
+        y el número > 11.
+
+consulta sangría es:
+    qué tema queda para después.
+
+
+% ----- Lección 6. Negación (spec 7 y 18.2) -----
+%
+% "no es el caso que" significa: el programa no puede demostrar la oración.
+%
+% [eyemind] Una condición también puede tener su propio "no". En español, "no" va
+% antes del verbo y el verbo no cambia: "el tema no queda para después". Por eso esta
+% forma sirve para más verbos que en inglés. "does not know" no corresponde a una
+% plantilla con "knows", pero "no conoce" sí corresponde a una con "conoce".
+
+las plantillas son:
+    *un tema* es un buen comienzo.
+
+la base de conocimiento introducción incluye:
+
+un tema es un buen comienzo
+    si la sección un número explica el tema
+    y no es el caso que para aprender el tema necesitas un segundo tema
+    y el tema no queda para después.
+
+consulta negación es:
+    qué tema es un buen comienzo.
+
+
+% ----- Lección 7. "para todos los casos" (spec 5) -----
+
+las plantillas son:
+    *un programa* usa *un tema*,
+    *una persona* conoce *un tema*,
+    *una persona* puede leer *un texto*,
+    *una persona* todavía debe aprender *un tema* para *un texto*.
+
+la base de conocimiento introducción incluye:
+
+saludo es un programa.
+saludo usa plantillas.
+saludo usa hechos.
+
+ley-de-ayudas es un programa.
+ley-de-ayudas usa reglas.
+ley-de-ayudas usa negación.
+
+una persona puede leer un texto
+    si la persona es un lector
+    y el texto es un programa
+    y para todos los casos en que
+            el texto usa un tema
+        es el caso que
+            la persona conoce el tema.
+
+una persona todavía debe aprender un tema para un texto
+    si la persona es un lector
+    y el texto usa el tema
+    y la persona no conoce el tema.
+
+consulta para-todos es:
+    qué persona puede leer qué texto.
+
+consulta falta es:
+    qué persona todavía debe aprender qué tema para qué texto.
+
+
+% ----- Lección 8. Números y colecciones (spec 5, 9 y 18.5) -----
+%
+% Los hechos son los casos de cada archivo de las pruebas de conformidad, en el
+% commit a5145d8: https://github.com/eyereasoner/eyemind/tree/main/le-conformance
+
+las plantillas son:
+    el archivo *un archivo* tiene *un número* casos,
+    las pruebas tienen *un número* casos en total,
+    el archivo *un archivo* es el más grande.
+
+la base de conocimiento introducción incluye:
+
+el archivo 2 tiene 24 casos.
+el archivo 3 tiene 8 casos.
+el archivo 4 tiene 59 casos.
+el archivo 5 tiene 147 casos.
+el archivo 6 tiene 4 casos.
+el archivo 7 tiene 5 casos.
+el archivo 8 tiene 1 casos.
+el archivo 9 tiene 350 casos.
+el archivo 10 tiene 4 casos.
+el archivo 11 tiene 24 casos.
+el archivo 12 tiene 18 casos.
+el archivo 13 tiene 5 casos.
+el archivo 14 tiene 4 casos.
+el archivo 15 tiene 7 casos.
+el archivo 16 tiene 6 casos.
+el archivo 17 tiene 10 casos.
+
+las pruebas tienen un total T casos en total
+    si T es la suma de cada número tal que
+        el archivo un archivo tiene el número casos.
+
+el archivo un archivo A es el más grande
+    si M es el máximo de cada número tal que
+        el archivo un segundo archivo tiene el número casos
+    y el archivo A tiene M casos.
+
+consulta suma es:
+    las pruebas tienen qué número casos en total.
+
+consulta máximo es:
+    el archivo qué archivo es el más grande.
+
+
+% ----- Lección 9. Funciones y decimales (spec 6 y 18.4) -----
+%
+% Los decimales usan coma: 51,8. Un punto separa los miles: 1.250,5. En una lista,
+% escriba un espacio después de la coma: [1, 5] tiene dos números. Por la misma
+% razón, "round(100,0 * N / T, 1)" tiene dos argumentos: una fórmula y el número 1.
+
+las funciones son:
+    el porcentaje del archivo *un archivo* es *un porcentaje*.
+
+las plantillas son:
+    el archivo *un archivo* supera el *un porcentaje* por ciento.
+
+la base de conocimiento introducción incluye:
+
+el porcentaje del archivo un archivo A es un porcentaje P
+    si el archivo A tiene un número N casos
+    y las pruebas tienen un total T casos en total
+    y P = round(100,0 * N / T, 1).
+
+el archivo un archivo A supera el 20,5 por ciento
+    si el archivo A tiene un número casos
+    y el porcentaje del archivo A > 20,5.
+
+consulta función es:
+    el porcentaje del archivo 9 es qué porcentaje.
+
+consulta función-en-una-condición es:
+    el archivo qué archivo supera el 20,5 por ciento.
+
+
+% ----- Lección 10. Fechas, y el origen de LE (spec 9 y 18.6) -----
+%
+% Las fuentes de estos hechos están en la lección 10 de primer-en.le.
+%
+% El vocabulario español viene de la guía de lenguas de Logical English 2:
+% https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/docs/user/guide/languages.md
+
+las plantillas son:
+    *una obra* tiene fecha *un día*,
+    *una obra* es la más antigua,
+    *una obra* llegó *un número* días después que *una segunda obra*.
+
+la base de conocimiento introducción incluye:
+
+artículo-de-Kowalski tiene fecha 2020-11-11.
+sintaxis-LE1 tiene fecha 2021-10-11.
+repositorio-LE2 tiene fecha 2026-03-31.
+LE-en-eyemind tiene fecha 2026-11-25.
+
+una obra es la más antigua
+    si la obra tiene fecha un día
+    y no es el caso que
+        una segunda obra tiene fecha un segundo día
+        y el segundo día es anterior a el día.
+
+una obra llegó un número días después que una segunda obra
+    si la obra tiene fecha un día D
+    y la segunda obra tiene fecha un segundo día S
+    y D es el número días después de S.
+
+consulta antigua es:
+    qué obra es la más antigua.
+
+consulta días es:
+    LE-en-eyemind llegó qué número días después que repositorio-LE2.
+
+
+% ----- Lección 11. Escenarios y respuestas esperadas (spec 10 y 18.7) -----
+%
+% Si una respuesta es diferente, eyemind escribe "% distinto de lo esperado".
+
+escenario Ana es:
+    Ana es un lector.
+    Ana conoce plantillas.
+    Ana conoce hechos.
+    hechos espera respuestas ["la sección 5 explica hechos", "la sección 5 explica reglas"].
+    reglas espera respuestas ["aprendes reglas antes que negación", "aprendes hechos antes que negación", "aprendes plantillas antes que negación"].
+    sangría espera respuestas ["datos RDF queda para después", "cambios mínimos queda para después"].
+    negación espera respuestas ["plantillas es un buen comienzo"].
+    para-todos espera respuestas ["Ana puede leer saludo"].
+    falta espera respuestas ["Ana todavía debe aprender reglas para ley-de-ayudas", "Ana todavía debe aprender negación para ley-de-ayudas"].
+    suma espera respuestas ["las pruebas tienen 676 casos en total"].
+    máximo espera respuestas ["el archivo 9 es el más grande"].
+    función espera respuestas ["el porcentaje del archivo 9 es 51,8"].
+    función-en-una-condición espera respuestas ["el archivo 5 supera el 20,5 por ciento", "el archivo 9 supera el 20,5 por ciento"].
+    antigua espera respuestas ["artículo-de-Kowalski es la más antigua"].
+    días espera respuestas ["LE-en-eyemind llegó 239 días después que repositorio-LE2"].

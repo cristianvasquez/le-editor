@@ -1,0 +1,143 @@
+diff --git a/src/le.js b/src/le.js
+index f5ad645ab19cb9c1d9fac3a5a65c45a82a043f0d..3cd9dcdf43abcdd6d084946428ed678eb3e0ae0c 100644
+--- a/src/le.js
++++ b/src/le.js
+@@ -220,12 +220,12 @@ function tokenize(text, file, prefixed = false, dutch = false, locale = null) {
+     if (contraction) {
+       const [preposition, article] = contraction.split(' ');
+       const followedByValue = locale.code === 'de' && /^\s+[+-]?\d/.test(tail.slice(token.text.length));
+-      tokens.push({ text: preposition, kind: 'word', line, indent, bol, surface: followedByValue ? token.text : undefined,
++      tokens.push({ start: pos, end: pos + token.text.length, text: preposition, kind: 'word', line, indent, bol, surface: followedByValue ? token.text : undefined,
+         contraction: followedByValue ? undefined : token.text, omittedArticle: followedByValue ? article : undefined });
+-      if (!followedByValue) tokens.push({ text: article, kind: 'word', line, indent, bol: false });
++      if (!followedByValue) tokens.push({ start: pos, end: pos + token.text.length, text: article, kind: 'word', line, indent, bol: false });
+     } else {
+       const folded = locale && token.kind === 'word' ? token.text.toLowerCase().replaceAll('’', "'") : undefined;
+-      tokens.push({ ...token, line, indent, bol, attached, folded, elision: Boolean(elision) });
++      tokens.push({ ...token, start: pos, end: pos + token.text.length, line, indent, bol, attached, folded, elision: Boolean(elision) });
+     }
+     bol = false;
+     pos += token.text.length;
+@@ -248,7 +248,7 @@ function bracketedName(tokens) {
+ const lower = (token) => token.kind === 'word' ? token.folded ?? token.text.toLowerCase() : token.text;
+ const isWord = (token, ...words) => token.kind === 'word' && words.includes(lower(token));
+ function languageError(file, line, dutch, message, locale = null) {
+-  throw new EyemindError(`${file}: line ${line}: ${locale?.name ?? (dutch ? 'Logisch Nederlands' : 'Logical English')}: ${message}`);
++  throw Object.assign(new EyemindError(`${file}: line ${line}: ${locale?.name ?? (dutch ? 'Logisch Nederlands' : 'Logical English')}: ${message}`), { reason: message, line, file });
+ }
+ // Words joined as written: no space before a comma, a closing bracket or 's.
+ const joined = (words) => words.join(' ').replace(/ ([,:\])])/g, '$1').replace(/([[(]) /g, '$1').replace(/ (['’]s)(?= |$)/g, '$1').replace(/ +$/, '');
+@@ -545,10 +545,12 @@ class Scope {
+     // and the calls made so far, so that one call is asked once.
+     this.pre = [];
+     this.calls = new Map();
++    this.trace = [];
+   }
+ 
+-  save() { return [new Map(this.names), new Set(this.used), this.marks.length, this.pre.length, new Map(this.calls), this.definites.length]; }
+-  restore([names, used, marks, pre, calls, definites]) {
++  save() { return [new Map(this.names), new Set(this.used), this.marks.length, this.pre.length, new Map(this.calls), this.definites.length, this.trace.length]; }
++  restore([names, used, marks, pre, calls, definites, trace]) {
++    this.trace.length = trace;
+     this.names = names; this.used = used; this.marks.length = marks; this.pre.length = pre; this.calls = calls;
+     this.definites.length = definites;
+   }
+@@ -977,10 +979,11 @@ class Compiler {
+         const args = fills.map((fill) => this.term(fill, scope));
+         if (args.every((arg) => arg !== null)) {
+           const key = `${template.name}(${args.map((arg) => write(arg)).join(', ')})`;
+-          if (scope.calls.has(key)) return scope.calls.get(key);
++          if (scope.calls.has(key)) { scope.trace.push({ tokens, template, fills }); return scope.calls.get(key); }
+           const value = new Var(`F${scope.calls.size + 1}_`);
+           scope.pre.push(this.relation(template.name, [...args, value]));
+           scope.calls.set(key, value);
++          scope.trace.push({ tokens, template, fills });
+           return value;
+         }
+         scope.restore(saved);
+@@ -1064,6 +1067,7 @@ class Compiler {
+         if (args.length === fills.length) {
+           // A built-in template with formula places takes { term, goals, formula }.
+           const goals = template.builtin ? template.compile(this, args) : null;
++          if (goals || !template.builtin) scope.trace.push({ tokens, template, fills });
+           if (goals) return { builtin: true, goals };
+           if (!template.builtin) return { name: template.name, args };
+         }
+@@ -1940,7 +1944,7 @@ function reviewRule(tokens, scope, head, headEnd, goals, file, warnings) {
+   }
+ }
+ 
+-function compile(inputs, io, { data = [], source = 'RDF data', tabling = false, reviewLe = false }, dutch, locale, origins = null) {
++function compile(inputs, io, { data = [], source = 'RDF data', tabling = false, reviewLe = false, observe = null }, dutch, locale, origins = null) {
+   const items = [], read = new Set(), variableWording = new WeakMap();
+   const warnings = [];
+   const language = locale?.name ?? (dutch ? 'Logisch Nederlands' : 'Logical English');
+@@ -2010,7 +2014,7 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+     load(text, file, true, 0);
+   }
+   // Templates first: a sentence can use a template declared after it.
+-  const templates = [], byName = new Map();
++  const templates = [], byName = new Map(); let declaring = null;
+   const starred = items.some((item) => item[0] === 'template' && item[2].some((t) => t.text === '*'));
+   const declare = (tokens, error, relation = null) => {
+     const parts = readTemplate(tokens, error, starred, dutch, locale);
+@@ -2022,12 +2026,13 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+       if (other.parts.map((p) => p.word ?? '*').join(' ') === parts.map((p) => p.word ?? '*').join(' ')) return other;
+       error(`the templates "${other.text}" and "${phrase(tokens)}" both name the relation ${name}/${arity}; change a word of one`);
+     }
+-    const template = { parts, name, arity, words: parts.filter((p) => p.word).length, text: phrase(tokens) };
++    const template = { parts, name, arity, words: parts.filter((p) => p.word).length, text: phrase(tokens), tokens, file: declaring };
+     if (!relation) byName.set(key, template);
+     templates.push(template);
+     return template;
+   };
+   for (const [, role, tokens, line, file] of items.filter((item) => item[0] === 'template')) {
++    declaring = file;
+     const error = (message, at = line) => languageError(file, at, dutch, message, locale);
+     // A template, then its additions after ";".
+     const pieces = [[]];
+@@ -2066,6 +2071,7 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+       error(`the template addition "; ${phrase(addition)}" belongs to Logical English 2 and is not supported`);
+     }
+   }
++  observe?.templates?.(templates);
+   // Named constants: "the fee is 5." The name stands for the value wherever
+   // no variable of the clause has that name.
+   const constants = new Map();
+@@ -2101,6 +2107,7 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+     const written = phrase(tokens.slice(0, at)).replace(/\* ([^*]*?) \*/g, '*$1*');
+     if (!template) error(`no template is "${written}"`);
+     if (template.arity !== 2 && template.arity !== 3) error(`an RDF property needs a template of two places, or three places with the graph name last, found "${written}"`);
++    if (observe && template.tokens) observe.sentence({ kind: 'property', trace: [{ tokens: tokens.slice(0, at), template, fills: [] }], tokens, file });
+     if (!properties.has(property)) properties.set(property, []);
+     properties.get(property).push(template);
+   }
+@@ -2160,6 +2167,7 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+       continue;
+     }
+     const scope = new Scope(variableWording);
++    try {
+     if (kind === 'query') {
+       compiler.scenario = threaded ? new Var('Scenario') : null;
+       let body = tokens;
+@@ -2314,7 +2322,10 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+     const isAt = headTokens.findIndex((t) => isWord(t, ...copula));
+     if (!head && inScenario && ifAt < 0 && isAt > 0) {
+       const a = compiler.term(headTokens.slice(0, isAt), scope), b = compiler.term(headTokens.slice(isAt + 1), scope);
+-      if (a !== null && b !== null) head = { name: 'le_is', args: [a, b] };
++      if (a !== null && b !== null) {
++        head = { name: 'le_is', args: [a, b] };
++        scope.trace.push({ tokens: headTokens, template: null, fills: [headTokens.slice(0, isAt), headTokens.slice(isAt + 1)] });
++      }
+     }
+     if (!head) {
+       const builtin = compiler.sentenceOf(headTokens, new Scope());
+@@ -2373,6 +2384,8 @@ function compile(inputs, io, { data = [], source = 'RDF data', tabling = false,
+       for (const designator of compiler.designators) emit('fact', st('le_source_element', compiler.label, designator, 'true'), [], line, file);
+     }
+     for (const h of compiler.helpers) helpers.add(h);
++    } catch (error) { if (!observe) throw error; observe.error(error); }
++    finally { if (!origins) observe?.sentence({ kind, trace: scope.trace, tokens, file }); }
+   }
+   // The sentences of the data, in every scenario when there are any.
+   const stated = new Set(), quoted = new Map(), inspectGraphs = helpers.has('le:graph_contains');

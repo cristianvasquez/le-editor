@@ -1,0 +1,8 @@
+the target language is: prolog.
+
+the templates are:
+    *a person* works for *an organisation*.
+
+the knowledge base b includes:
+
+Ann works for the city.

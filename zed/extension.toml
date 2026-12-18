@@ -1,0 +1,19 @@
+id = "le"
+name = "Logical English"
+version = "0.1.0"
+schema_version = 1
+authors = ["Cristian Vasquez"]
+repository = "https://github.com/cristianvasquez/le-editor"
+description = "Logical English (LE): starts le-language-server for definitions, references, errors and colors; outline and bracket matching"
+
+[grammars.le]
+repository = "https://github.com/cristianvasquez/tree-sitter-le"
+rev = "d3d9c01f83f32f9747be8ef6eb47b170c36039f0"
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[language_servers.le-language-server]
+name = "LE language server"
+languages = ["Logical English"]

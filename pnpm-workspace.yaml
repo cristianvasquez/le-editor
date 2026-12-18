@@ -1,0 +1,10 @@
+packages:
+  - server
+  - vscode
+allowBuilds:
+  esbuild: true
+  "@vscode/vsce-sign": false
+minimumReleaseAgeExclude:
+  - eyemind@1.0.1
+patchedDependencies:
+  eyemind@1.0.1: server/patches/eyemind@1.0.1.patch

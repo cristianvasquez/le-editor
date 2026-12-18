@@ -1,0 +1,354 @@
+% A primer of Logical English (LE), written in Logical English.
+%
+% This file is a program. Its subject is LE itself: each lesson explains one
+% part of the language in comments, and then uses that part. Run it:
+%
+%     pnpm exec eyemind examples/primer-en.le             the answers
+%     pnpm exec eyemind --explain examples/primer-en.le   the answers with the reasons
+%
+% "Spec 5" means section 5 of the specification that eyemind implements:
+%     https://eyereasoner.github.io/eyemind/LE-SPEC
+% [eyemind] marks a part that the original Logical English does not have.
+% The second part of the primer is primer-what-if-en.le. The Spanish version of this
+% file is primer-es.le: it shows what changes with the language and what does not.
+
+
+% ----- Lesson 1. The document (spec 2) -----
+%
+% The first sentence selects the language of the fixed words, here English.
+% "prolog" is a fixed word of this sentence. After it, a document is a sequence
+% of sections. A section header ends with a colon. A sentence ends with a full
+% stop. Sections can have any order, and the same header can occur again: in
+% this file each lesson has its own templates, rules and query.
+
+the target language is: prolog.
+
+
+% ----- Lesson 2. Templates (spec 3) -----
+%
+% LE has no grammar or dictionary of English. It accepts only the sentences
+% that match a template. A template is fixed words and places. A place is a
+% phrase between asterisks. A sentence that matches no template is an error.
+
+the templates are:
+    section *a number* explains *a topic*,
+    to learn *a topic* you need *a second topic*.
+
+
+% ----- Lesson 3. Facts and queries (spec 4, 5 and 10) -----
+%
+% A fact is a template with a value in each place. A value is a number, a date,
+% a list, a quoted text or a name. A name can have more than one word: RDF data.
+
+the knowledge base primer includes:
+
+section 3 explains templates.
+section 5 explains facts.
+section 5 explains rules.
+section 6 explains functions.
+section 7 explains negation.
+section 11 explains assumptions.
+section 12 explains minimal changes.
+section 13 explains RDF data.
+
+to learn facts you need templates.
+to learn rules you need facts.
+to learn negation you need rules.
+to learn functions you need rules.
+to learn assumptions you need negation.
+to learn minimal changes you need assumptions.
+to learn RDF data you need facts.
+
+% A query is a sentence with unknown values. "which topic" is a variable. The
+% answers are all the values that make the sentence true.
+
+query facts is:
+    section 5 explains which topic.
+
+
+% ----- Lesson 4. Rules and variables (spec 4 and 5) -----
+%
+% A rule is "conclusion if conditions." It holds for all values of its variables.
+% "a topic" introduces a variable, and "the topic" refers to it again. A variable
+% exists only in its own rule. "a second topic" is a different variable, but the
+% two can have the same value.
+%
+% The second rule uses its own conclusion as a condition: it is recursive.
+
+the templates are:
+    you learn *a topic* before *a second topic*.
+
+the knowledge base primer includes:
+
+you learn a topic before a second topic
+    if to learn the second topic you need the topic.
+
+you learn a topic before a second topic
+    if to learn the second topic you need a third topic
+    and you learn the topic before the third topic.
+
+query rules is:
+    you learn which topic before negation.
+
+% A trap: "the" before words that no "a" or "an" introduced does not make a
+% variable. It makes a name, such as "the UK". A spelling error in a variable
+% can thus change the meaning of a rule without an error message.
+
+
+% ----- Lesson 5. "and" and "or" (spec 5) -----
+%
+% The indentation groups the conditions. A deeper line binds tighter. This rule
+% means: extension, or (section and number > 11).
+
+the templates are:
+    *a topic* is an extension of *a system*,
+    *a topic* is for later.
+
+the knowledge base primer includes:
+
+RDF data is an extension of eyemind.
+
+a topic is for later
+    if the topic is an extension of a system
+    or section a number explains the topic
+        and the number > 11.
+
+query indentation is:
+    which topic is for later.
+
+% If "and" had the same indentation as "or", the rule would mean:
+% (extension or section) and number > 11. LE 1 rejects that form. LE 2 and
+% eyemind accept it.
+
+
+% ----- Lesson 6. Negation (spec 7) -----
+%
+% "it is not the case that" succeeds when the program cannot prove the sentence.
+% It does not say that the sentence is false in the world. It says that the facts
+% and rules do not give it.
+%
+% [eyemind] A condition can also hold its own "not": "the topic is not for later".
+
+the templates are:
+    *a topic* is a good start.
+
+the knowledge base primer includes:
+
+a topic is a good start
+    if section a number explains the topic
+    and it is not the case that to learn the topic you need a second topic
+    and the topic is not for later.
+
+query negation is:
+    which topic is a good start.
+
+
+% ----- Lesson 7. "for all cases" (spec 5) -----
+%
+% "*an object* is a *type*" is a built-in template, thus "Ana is a reader" needs
+% no declaration. The facts about Ana are in the scenario of lesson 11.
+
+the templates are:
+    *a program* uses *a topic*,
+    *a person* knows *a topic*,
+    *a person* can read *a text*,
+    *a person* must still learn *a topic* for *a text*.
+
+the knowledge base primer includes:
+
+greeting is a program.
+greeting uses templates.
+greeting uses facts.
+
+benefit-law is a program.
+benefit-law uses rules.
+benefit-law uses negation.
+
+a person can read a text
+    if the person is a reader
+    and the text is a program
+    and for all cases in which
+            the text uses a topic
+        it is the case that
+            the person knows the topic.
+
+a person must still learn a topic for a text
+    if the person is a reader
+    and the text uses the topic
+    and it is not the case that the person knows the topic.
+
+query for-all is:
+    which person can read which text.
+
+query missing is:
+    which person must still learn which topic for which text.
+
+
+% ----- Lesson 8. Numbers and collections (spec 5 and 9) -----
+%
+% "each X such that" collects one value for each solution. The results are sum,
+% count, average, min, max and list. A single capital, such as T, is a variable
+% in a rule.
+%
+% The facts are the cases in each file of the conformance suite, at commit
+% a5145d8: https://github.com/eyereasoner/eyemind/tree/main/le-conformance
+
+the templates are:
+    file *a file* of the suite has *a number* cases,
+    the suite has *a number* cases in total,
+    file *a file* of the suite is the largest.
+
+the knowledge base primer includes:
+
+file 2 of the suite has 24 cases.
+file 3 of the suite has 8 cases.
+file 4 of the suite has 59 cases.
+file 5 of the suite has 147 cases.
+file 6 of the suite has 4 cases.
+file 7 of the suite has 5 cases.
+file 8 of the suite has 1 cases.
+file 9 of the suite has 350 cases.
+file 10 of the suite has 4 cases.
+file 11 of the suite has 24 cases.
+file 12 of the suite has 18 cases.
+file 13 of the suite has 5 cases.
+file 14 of the suite has 4 cases.
+file 15 of the suite has 7 cases.
+file 16 of the suite has 6 cases.
+file 17 of the suite has 10 cases.
+
+the suite has a total T cases in total
+    if T is the sum of each number such that
+        file a file of the suite has the number cases.
+
+file a file of the suite is the largest
+    if M is the max of each number such that
+        file a second file of the suite has the number cases
+    and file the file of the suite has M cases.
+
+query sum is:
+    the suite has which number cases in total.
+
+query maximum is:
+    file which file of the suite is the largest.
+
+
+% ----- Lesson 9. Functions (spec 6) -----
+%
+% A function is a template that ends with "is" and a value. You can write it
+% without "is" and the value in each position that needs a value. Functions come
+% from LE 2.
+
+the functions are:
+    the percentage of file *a file* is *a percentage*.
+
+the templates are:
+    file *a file* of the suite has more than *a percentage* percent of the cases.
+
+the knowledge base primer includes:
+
+the percentage of file a file is a percentage P
+    if file the file of the suite has a number N cases
+    and the suite has a total T cases in total
+    and P = round(100 * N / T).
+
+file a file of the suite has more than 20 percent of the cases
+    if file the file of the suite has a number cases
+    and the percentage of file the file > 20.
+
+query function is:
+    the percentage of file 9 is which percentage.
+
+query function-in-a-condition is:
+    file which file of the suite has more than 20 percent of the cases.
+
+
+% ----- Lesson 10. Dates, and where LE comes from (spec 9) -----
+%
+% A date is YYYY-MM-DD. "is before", "is after" and "is N days after" are
+% built-in templates.
+%
+% Robert Kowalski and his colleagues made LE. There is no official standard.
+%   position-paper   Kowalski, "Logical English", LPOP 2020
+%                    https://www.doc.ic.ac.uk/~rak/papers/LPOP.pdf
+%   LE1-syntax       "The Syntax of Logical English", version 1.0, first commit
+%                    https://github.com/LogicalContractsOrg/LogicalEnglish/blob/main/le_syntax.md
+%                    LE 1 is archived and refers to LE 2.
+%   LE2-repository   Logical English 2, a new implementation, day of creation
+%                    https://github.com/LogicalContractsOrg/LogicalEnglish2
+%   eyemind-LE       Jos De Roo replaces an earlier language of eyemind with
+%                    Kowalski's LE, commit 4a6c789a
+%                    https://github.com/eyereasoner/eyemind
+%
+% eyemind has its own specification. It says that LE 1 and LE 2 decide what is
+% correct for the shared core (spec 1.1).
+
+the templates are:
+    *a work* dates from *a day*,
+    *a work* is the oldest,
+    *a work* came *a number* days after *a second work*.
+
+the knowledge base primer includes:
+
+position-paper dates from 2020-11-11.
+LE1-syntax dates from 2021-10-11.
+LE2-repository dates from 2026-03-31.
+eyemind-LE dates from 2026-11-25.
+
+a work is the oldest
+    if the work dates from a day
+    and it is not the case that
+        a second work dates from a second day
+        and the second day is before the day.
+
+a work came a number days after a second work
+    if the work dates from a day
+    and the second work dates from a second day
+    and the day is the number days after the second day.
+
+query oldest is:
+    which work is the oldest.
+
+query days is:
+    eyemind-LE came which number days after LE2-repository.
+
+
+% ----- Lesson 11. Scenarios and expected answers (spec 10) -----
+%
+% The knowledge base always holds. The facts of a scenario hold only in that
+% scenario. eyemind answers each query in each scenario.
+%
+% "QUERY expects answers [...]" is a test. If the answers are different, eyemind
+% prints "% not as expected". The exit code stays 0, so a script must read the
+% output.
+
+scenario Ana is:
+    Ana is a reader.
+    Ana knows templates.
+    Ana knows facts.
+    facts expects answers ["section 5 explains facts", "section 5 explains rules"].
+    rules expects answers ["you learn rules before negation", "you learn facts before negation", "you learn templates before negation"].
+    indentation expects answers ["RDF data is for later", "minimal changes is for later"].
+    negation expects answers ["templates is a good start"].
+    for-all expects answers ["Ana can read greeting"].
+    missing expects answers ["Ana must still learn rules for benefit-law", "Ana must still learn negation for benefit-law"].
+    sum expects answers ["the suite has 676 cases in total"].
+    maximum expects answers ["file 9 of the suite is the largest"].
+    function expects answers ["the percentage of file 9 is 52"].
+    function-in-a-condition expects answers ["file 5 of the suite has more than 20 percent of the cases", "file 9 of the suite has more than 20 percent of the cases"].
+    oldest expects answers ["position-paper is the oldest"].
+    days expects answers ["eyemind-LE came 239 days after LE2-repository"].
+
+
+% ----- What this primer does not show -----
+%
+%   sources, assumptions, minimal changes, "some" in a fact           primer-what-if-en.le
+%   ontologies, constants, synonyms, "only if", numbered conditions   spec 2, 3, 5
+%   embedded Prolog                                                   spec 8
+%   [eyemind] RDF data                                                spec 13
+%   [eyemind] quantities with units                                   spec 21
+%   LE in Spanish                                                     primer-es.le
+%   LE in Dutch, French and six other languages                       spec 18
+%
+% Not supported by eyemind: "unless", "otherwise", decision tables, events and
+% fluents (spec 17).

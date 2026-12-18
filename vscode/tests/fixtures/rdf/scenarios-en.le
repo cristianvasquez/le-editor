@@ -1,0 +1,55 @@
+% Tests of rules-en.le, without RDF:
+%
+%     pnpm exec eyemind examples/rdf/rules-en.le examples/rdf/scenarios-en.le
+
+the target language is: prolog.
+
+query benefit is:
+    which person qualifies for which benefit.
+
+query amount is:
+    which person receives a monthly amount of which amount.
+
+query review is:
+    which person has a review on which date.
+
+scenario all conditions hold is:
+    Ana was born on 1990-05-01.
+    Ana lives in Diemen.
+    Ana has a monthly income of 900.50.
+    Ana has savings of 2000.
+    Ana applied on 2026-11-02.
+    benefit expects answers ["Ana qualifies for social assistance"].
+    amount expects answers ["Ana receives a monthly amount of 299.5"].
+    review expects answers ["Ana has a review on 2027-05-01"].
+
+scenario income at the limit is:
+    Bob was born on 1985-02-11.
+    Bob lives in Diemen.
+    Bob has a monthly income of 1200.
+    benefit expects answers [].
+
+scenario savings above the limit is:
+    Carla was born on 1971-09-30.
+    Carla lives in Diemen.
+    Carla has a monthly income of 0.
+    Carla has savings of 7001.
+    benefit expects answers [].
+
+scenario savings not known is:
+    Carla was born on 1971-09-30.
+    Carla lives in Diemen.
+    Carla has a monthly income of 0.
+    benefit expects answers ["Carla qualifies for social assistance"].
+
+scenario not an adult is:
+    Daan was born on 2012-07-19.
+    Daan lives in Diemen.
+    Daan has a monthly income of 0.
+    benefit expects answers [].
+
+scenario another place is:
+    Eva was born on 1990-05-01.
+    Eva lives in Utrecht.
+    Eva has a monthly income of 0.
+    benefit expects answers [].

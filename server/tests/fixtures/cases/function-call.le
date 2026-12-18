@@ -1,0 +1,18 @@
+the target language is: prolog.
+
+the functions are:
+    the double of *a number* is *a result*.
+
+the templates are:
+    *a thing* has *a value*.
+
+the knowledge base k includes:
+
+the double of a number N is a result R
+    if R = 2 * N.
+
+a thing has a value
+    if the thing = 3
+    and the value > the double of (2 + 1)
+    and the value > the double of the thing
+    and the value < the double of the thing.

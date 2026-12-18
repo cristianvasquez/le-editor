@@ -1,0 +1,8 @@
+the target language is: prolog.
+
+the prefixes are:
+    ex is https://example.org/.
+
+the RDF properties are:
+    *a person* works for *an organisation* is ex:worksFor.
+    *a person* lives in *a place* is ex:livesIn.

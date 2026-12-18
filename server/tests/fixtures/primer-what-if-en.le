@@ -1,0 +1,122 @@
+% A primer of Logical English, part 2: sources, assumptions, minimal changes, and
+% "some" in a fact. Read primer-en.le first. Lessons 12 to 15 come from LE 2.
+%
+%     pnpm exec eyemind examples/primer-what-if-en.le
+%
+% This is a separate file because --explain rejects a program with assumptions
+% or minimal changes (spec 16).
+
+the target language is: prolog.
+
+
+% ----- Lesson 12. Included files (spec 2) -----
+%
+% The templates, facts and rules of the other file join this document. Its
+% scenarios and queries do not. The extension .le is optional.
+
+the knowledge base what-if includes these resources:
+    primer-en.
+
+
+% ----- Lesson 13. Sources (spec 2 and 7) -----
+%
+% A fact in a scenario can name its source. A condition with "according to"
+% accepts only the scenario facts from that source.
+
+the templates are:
+    *a reader* has a certificate for *a topic*.
+
+the knowledge base what-if includes:
+
+a reader has a certificate for a topic
+    if the reader knows the topic according to the teacher.
+
+query source is:
+    which reader has a certificate for which topic.
+
+
+% ----- Lesson 14. Assumptions (spec 11) -----
+%
+% Text after ";" in a template is an addition. "judged" says that a person must
+% decide the sentence. When the program cannot prove it, an answer can assume it.
+% The answer then shows the assumption. "assumable" does the same, but does not
+% permit the changes of lesson 15.
+%
+% "it is not the case that ..." as a fact in a scenario denies the sentence. Then
+% no answer can assume it.
+
+the templates are:
+    *a reader* has done the exercise on *a topic*; judged.
+
+the knowledge base what-if includes:
+
+a reader knows a topic
+    if the reader has done the exercise on the topic.
+
+query assumption is:
+    which person can read benefit-law.
+
+
+% ----- Lesson 15. Minimal changes (spec 12) -----
+%
+% This query finds the smallest set of facts to add or remove that makes the
+% sentence true. Here only the template with the addition "judged" can change.
+% eyemind fills the place "a topic" with the values that are "a topic". If the
+% program states none, eyemind tries all values that it knows.
+
+the knowledge base what-if includes:
+
+rules is a topic.
+negation is a topic.
+
+query change is:
+    which minimal change to the scenario makes it the case that
+        a person can read benefit-law.
+
+
+% ----- Lesson 16. "a" and "some" in a fact (spec 5) -----
+%
+% "a" in a fact means each value: the first fact holds for each topic.
+% [eyemind] "some" in a fact means that one exists, and does not say which one.
+% LE 2 reads "some" here as "a". If a program must run in the two systems, do not
+% write "some" in a fact or in a conclusion.
+
+the templates are:
+    *a topic* is part of LE,
+    *a person* reported an error in *a text*.
+
+the knowledge base what-if includes:
+
+a topic is part of LE.
+some person reported an error in greeting.
+
+query each is:
+    negation is part of LE.
+
+query some is:
+    which person reported an error in greeting.
+
+query not-each is:
+    Ben reported an error in greeting.
+
+
+% ----- The scenarios -----
+
+scenario Ben is:
+    Ben is a reader.
+    Ben knows templates, according to the teacher.
+    Ben knows rules, according to Ben.
+    source expects answers ["Ben has a certificate for templates"].
+    assumption expects answers ["Ben can read benefit-law"] and unknowns ["Ben has done the exercise on negation"].
+    change expects changes [["add: Ben has done the exercise on negation"]].
+    each expects answers ["negation is part of LE"].
+    some expects answers ["some person reported an error in greeting"].
+    not-each expects answers [].
+
+scenario Cleo is:
+    Cleo is a reader.
+    Cleo knows rules.
+    it is not the case that Cleo has done the exercise on negation.
+    source expects answers [].
+    assumption expects answers [].
+    change expects changes [["add: Cleo has done the exercise on negation"]].
