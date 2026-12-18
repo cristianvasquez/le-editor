@@ -54,7 +54,11 @@ for (const name of names) {
   const archive = execFileSync('git', ['-C', source, 'archive', 'HEAD'], { maxBuffer: 1 << 28 });
   execFileSync('tar', ['-x', '-C', copy], { input: archive });
 
-  edit(join(copy, 'readme.md'), (text) => text.replace(/^---\n[\s\S]*?\n---\n+/, ''));
+  edit(join(copy, 'readme.md'), (text) =>
+    text
+      .replace(/^---\n[\s\S]*?\n---\n+/, '')
+      .replace(/^# \[([^\]]+)\]\(https:\/\/res\.internal\/repo\/[^)]+\)/m, '# $1'),
+  );
   edit(join(copy, '.gitignore'), (text) => text.replace(/^.*(roborev|kata).*\n?/gm, ''));
   for (const file of ['.kata.toml', 'scripts/export-public.mjs']) rmSync(join(copy, file), { force: true });
   if (name === 'le-editor') {

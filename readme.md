@@ -1,4 +1,9 @@
-# le-editor
+---
+space-uri: https://res.internal/space/34a87679fe6b359339ded457a040dea6c08f7106
+tags: [repo/pkm]
+layout: node.js
+---
+# [le-editor](https://res.internal/repo/34a87679fe6b359339ded457a040dea6c08f7106)
 
 Language server and editor extensions for Logical English (files `.le`). It gives an editor error messages, spelling warnings, navigation and highlighting.
 

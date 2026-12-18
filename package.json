@@ -1,6 +1,7 @@
 {
   "name": "le-editor",
   "private": true,
+  "type": "module",
   "description": "Language server and editor extensions (VS Code, Zed) for Logical English (LE)",
   "license": "MIT",
   "repository": {
