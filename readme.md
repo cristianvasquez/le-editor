@@ -5,11 +5,11 @@ layout: node.js
 ---
 # [le-editor](https://res.internal/repo/34a87679fe6b359339ded457a040dea6c08f7106)
 
-Language server and editor extensions for Logical English (files `.le`). It gives an editor error messages, spelling warnings, navigation and highlighting.
+Language server and editor extensions for Logical English (`.le` files), providing diagnostics, spelling warnings, navigation, and semantic highlighting.
 
-Logical English (LE) is a language for rules that people can read and a computer can run. You declare sentence templates. Then you write facts, rules and queries with those sentences. The [LE specification of eyemind](https://eyereasoner.github.io/eyemind/LE-SPEC) defines the language.
+Logical English (LE) is a language for rules that people can read and computers can execute. You declare sentence templates, then write facts, rules, and queries using those templates. See the [eyemind LE specification](https://eyereasoner.github.io/eyemind/LE-SPEC) for the language definition.
 
-```
+```le
 the templates are:
 *a person* is eligible for *a benefit*.
 *a person* lives in *a place*.
@@ -23,27 +23,34 @@ query eligibility is:
 which person is eligible for which benefit.
 ```
 
-The answer to the query is `Alice is eligible for housing support.` To run a program, use [eyemind](https://github.com/eyereasoner/eyemind).
+The query evaluates to `Alice is eligible for housing support.` To run LE programs, use [eyemind](https://github.com/eyereasoner/eyemind).
+
+## Features
+
+- **Diagnostics:** reports each invalid sentence without stopping at the first error.
+- **Spelling warnings:** flags sentences that fall back to built-in `* is *` due to a likely typo in a declared template.
+- **Navigation:** go to definition (sentence → template) and find references (template → sentences across the folder and included files).
+- **Semantic highlighting:** colors variables, short names, template relations, values, numbers, structure, negations, and comments—even in files with syntax errors.
 
 ## Packages
 
-- [`server/`](server/readme.md) (`le-language-server`): the LSP server (`server/dist/server.cjs`). Gives errors, spelling warnings, go-to-definition, find-references and semantic highlighting.
-- [`vscode/`](vscode/readme.md) (`vscode-le`): the extension for VS Code.
-- [`zed/`](zed/readme.md) (`zed-le`): the extension for Zed.
+- [`server/`](server/readme.md) (`le-language-server`): standalone LSP server (`server/dist/server.cjs`).
+- [`vscode/`](vscode/readme.md) (`vscode-le`): VS Code extension.
+- [`zed/`](zed/readme.md) (`zed-le`): Zed extension.
 
-The grammar, highlight query and color palettes live in [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le).
+The Tree-sitter grammar, highlight query, and color palettes live in [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le).
 
 ## Install
 
-There are no published packages yet. Build from a checkout. You need Node.js 22 or later and pnpm.
+Packages are not published yet; build from a checkout. Requires Node.js 22+ and pnpm.
 
 ```sh
 pnpm install
 pnpm build
 ```
 
-- **VS Code** (1.91 or later): run `pnpm install:vscode` and reload the VS Code window.
-- **Zed** (needs Rust with target `wasm32-wasip2`): run `pnpm sync:zed`, link `zed/` into `~/.local/share/zed/extensions/installed/le`, and enable `"semantic_tokens": "full"` for `"Logical English"` in `~/.config/zed/settings.json`. See [`zed/readme.md`](zed/readme.md).
+- **VS Code** (1.91+): run `pnpm install:vscode` and reload the VS Code window.
+- **Zed** (requires Rust with target `wasm32-wasip2`): run `pnpm sync:zed`, symlink `zed/` into `~/.local/share/zed/extensions/installed/le` (Linux), and enable `"semantic_tokens": "full"` for `"Logical English"` in `~/.config/zed/settings.json`. See [`zed/readme.md`](zed/readme.md).
 - **Other LSP editors:** run `node server/dist/server.cjs --stdio`.
 
 ## Develop
@@ -52,4 +59,4 @@ See [docs/development.md](docs/development.md).
 
 ## License
 
-[MIT](LICENSE). `server/dist/third-party-notices.txt` and `vscode/dist/third-party-notices.txt` have the licenses of the bundled packages.
+[MIT](LICENSE). `server/dist/third-party-notices.txt` and `vscode/dist/third-party-notices.txt` contain the licenses of bundled packages.

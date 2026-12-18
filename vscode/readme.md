@@ -1,10 +1,10 @@
 # Logical English for VS Code
 
-Write Logical English (files `.le`) in VS Code with error messages, navigation and highlighting.
+Write Logical English (`.le`) in VS Code with diagnostics, navigation, and semantic highlighting.
 
-Logical English (LE) is a language for rules that people can read and a computer can run. You declare sentence templates. Then you write facts, rules and queries with those sentences. The [LE specification of eyemind](https://eyereasoner.github.io/eyemind/LE-SPEC) defines the language.
+Logical English (LE) is a language for rules that people can read and computers can execute. You declare sentence templates, then write facts, rules, and queries using those templates. See the [eyemind LE specification](https://eyereasoner.github.io/eyemind/LE-SPEC) for the language definition.
 
-```
+```le
 the templates are:
 *a person* is eligible for *a benefit*.
 *a person* lives in *a place*.
@@ -18,39 +18,39 @@ query eligibility is:
 which person is eligible for which benefit.
 ```
 
-The answer to the query is `Alice is eligible for housing support.` To run a program, use [eyemind](https://github.com/eyereasoner/eyemind).
+The query evaluates to `Alice is eligible for housing support.` To run LE programs, use [eyemind](https://github.com/eyereasoner/eyemind).
 
-## Functions
+## Features
 
-- **Errors and warnings:** the Problems panel shows each wrong sentence and possible spelling errors.
-- **Go to Definition (F12):** go from a sentence to its template.
-- **Peek References (Shift+F12):** see the sentences that use a template.
-- **Highlighting:** variables, values, numbers, negations and the fixed words of a template have different colors.
-- **Comments and brackets:** VS Code comments lines with `%` and blocks with `/* */`. It closes `[`, `(` and `"`.
+- **Errors and warnings:** shows invalid sentences and likely template misspellings in the Problems panel.
+- **Go to Definition (`F12`):** jump from a sentence to its template declaration.
+- **Peek References (`Shift+F12`):** find all sentences using a template across the folder and included files.
+- **Semantic highlighting:** distinct colors for variables, values, numbers, negations, and fixed template words.
+- **Comments and brackets:** line comments (`%`), block comments (`/* */`), and auto-closing `[`, `(`, and `"`.
 
 ## Install
 
-There is no published extension yet. Build it from a checkout of [le-editor](https://github.com/cristianvasquez/le-editor). You need VS Code 1.91 or later, Node.js 22 or later and pnpm.
+The extension is not published on the Marketplace yet. Build it from a checkout of [le-editor](https://github.com/cristianvasquez/le-editor) (requires VS Code 1.91+, Node.js 22+, and pnpm):
 
 1. At the root of `le-editor`, run `pnpm install` and `pnpm build`.
 2. Run `pnpm install:vscode`.
 3. Reload the VS Code window.
 
-## Limits
+## Limitations
 
-- The extension does not run programs.
-- A file that is not on the disk gets no errors, navigation or highlighting. Save the file first.
-- The colors are for a dark theme.
+- Does not execute LE programs.
+- Unsaved/untitled buffers not on disk do not receive diagnostics, navigation, or highlighting; save the file first.
+- Default token colors target dark themes.
 
 ## Related projects
 
-- [le-editor](https://github.com/cristianvasquez/le-editor): this repository, containing `server/`, `vscode/` and `zed/`.
-- [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le): the grammar, the highlight query and the colors.
+- [le-editor](https://github.com/cristianvasquez/le-editor): monorepo containing `server/`, `vscode/`, and `zed/`.
+- [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le): Tree-sitter grammar, highlight query, and color palettes.
 
 ## Develop
 
-See [docs/vscode.md](../docs/vscode.md).
+See [docs/vscode.md](https://github.com/cristianvasquez/le-editor/blob/main/docs/vscode.md).
 
 ## License
 
-MIT. The file `dist/third-party-notices.txt` has the licenses of the packages in the extension.
+MIT. `dist/third-party-notices.txt` contains the licenses of packages bundled in the extension.

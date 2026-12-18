@@ -1,12 +1,20 @@
 # Logical English for Zed
 
-Zed editor extension for Logical English (`.le`), part of [le-editor](../readme.md). Uses `le-language-server` for errors, spelling warnings, navigation and semantic highlighting, and [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le) for outline and bracket matching.
+Zed editor extension for Logical English (`.le`), part of [le-editor](../readme.md). Combines `le-language-server` (diagnostics, navigation, semantic highlighting) with [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le) (outline and bracket matching).
+
+## Features
+
+- **Errors and warnings:** highlights invalid sentences and likely template misspellings.
+- **Navigation:** go to definition (sentence → template) and find references across the folder and included files.
+- **Semantic highlighting:** distinct colors for variables, values, numbers, negations, and fixed template words.
+- **Outline:** lists sections, rules, and labeled facts.
+- **Comments and brackets:** `%` line comments, `/* */` block comments, and matching for `[ ]`, `( )`, and `*place*` stars.
 
 ## Install
 
-Install from a checkout of `le-editor` (needs Node.js 22+, pnpm, and Rust with target `wasm32-wasip2`):
+Install from a checkout of `le-editor` (requires Node.js 22+, pnpm, and Rust with target `wasm32-wasip2`):
 
-1. At the root of `le-editor`, run:
+1. At the root of `le-editor`, build and symlink the extension (the extensions path below is for Linux; on macOS use `~/Library/Application Support/Zed/extensions/installed/le`):
 
    ```sh
    pnpm install
@@ -23,11 +31,11 @@ Install from a checkout of `le-editor` (needs Node.js 22+, pnpm, and Rust with t
    }
    ```
 
-## Limits
+## Limitations
 
-- The extension does not run programs.
-- The outline does not show facts without a label, because a file can have hundreds of them.
-- The colors are for a dark theme.
+- Does not execute LE programs.
+- Unlabeled facts are omitted from the outline to keep large files readable.
+- Default token colors target dark themes.
 
 ## Develop
 
