@@ -1,29 +1,31 @@
 # Logical English for Zed
 
-Zed editor extension for Logical English (`.le`), part of [le-editor](../readme.md). Combines `le-language-server` (diagnostics, navigation, semantic highlighting) with [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le) (outline and bracket matching).
+This package is the Zed extension for Logical English (`.le` files), part of [le-editor](../readme.md). It uses `le-language-server` for errors, navigation, and colors. It uses [tree-sitter-le](https://github.com/cristianvasquez/tree-sitter-le) for the outline and brackets.
 
 ## Features
 
-- **Errors and warnings:** highlights invalid sentences and likely template misspellings.
-- **Navigation:** go to definition (sentence → template) and find references across the folder and included files.
-- **Semantic highlighting:** distinct colors for variables, values, numbers, negations, and fixed template words.
-- **Outline:** lists sections, rules, and labeled facts.
-- **Comments and brackets:** `%` line comments, `/* */` block comments, and matching for `[ ]`, `( )`, and `*place*` stars.
+- **Errors and warnings:** Zed shows each wrong sentence and possible spelling errors.
+- **Navigation:** go from a sentence to its template, or find all sentences that use a template.
+- **Highlighting:** variables, values, numbers, negations, and the fixed words of a template have different colors.
+- **Outline:** Zed lists sections, rules, and labeled facts.
+- **Comments and brackets:** Zed comments lines with `%` and blocks with `/* */`. It matches `[ ]`, `( )`, and `*place*` stars.
 
 ## Install
 
-Install from a checkout of `le-editor` (requires Node.js 22+, pnpm, and Rust with target `wasm32-wasip2`):
+The extension is not in the Zed extension registry. Build it from a checkout of `le-editor`. You need Node.js 22 or later, pnpm, and Rust with the target `wasm32-wasip2`.
 
-1. At the root of `le-editor`, build and symlink the extension (the extensions path below is for Linux; on macOS use `~/Library/Application Support/Zed/extensions/installed/le`):
+1. At the root of `le-editor`, run `pnpm install`.
+2. Run `pnpm build`.
+3. Run `pnpm sync:zed`.
+4. On Linux, link `zed/` into the Zed extensions folder:
 
    ```sh
-   pnpm install
-   pnpm build
-   pnpm sync:zed
    ln -sfn "$PWD/zed" ~/.local/share/zed/extensions/installed/le
    ```
 
-2. Add to `~/.config/zed/settings.json` (required for semantic colors):
+   On macOS, link `zed/` to `~/Library/Application Support/Zed/extensions/installed/le`.
+
+5. Add these lines to `~/.config/zed/settings.json`:
 
    ```json
    "languages": {
@@ -31,11 +33,13 @@ Install from a checkout of `le-editor` (requires Node.js 22+, pnpm, and Rust wit
    }
    ```
 
-## Limitations
+Without the `semantic_tokens` setting, Zed shows no colors.
 
-- Does not execute LE programs.
-- Unlabeled facts are omitted from the outline to keep large files readable.
-- Default token colors target dark themes.
+## Limits
+
+- The extension does not run LE programs.
+- The outline omits facts without a label, because a file can have hundreds of them.
+- The colors are for a dark theme.
 
 ## Develop
 

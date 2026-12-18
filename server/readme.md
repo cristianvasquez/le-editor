@@ -1,26 +1,38 @@
 # le-language-server
 
-Language server for Logical English (`.le`), part of [le-editor](../readme.md). Provides diagnostics, spelling warnings, go-to-definition, find-references, and semantic highlighting.
+This package is the language server for Logical English (`.le` files), part of [le-editor](../readme.md). It gives an editor error messages, spelling warnings, navigation, and highlighting.
 
-## Build & Run
+## Build and run
 
-From the root of `le-editor`:
+Run these commands from the root of `le-editor`:
 
-```sh
-pnpm install
-pnpm --filter le-language-server build
-node server/dist/server.cjs --stdio
-```
+1. Install the dependencies:
 
-`server/dist/server.cjs` is self-contained and runs without `node_modules`.
+   ```sh
+   pnpm install
+   ```
 
-## Limitations
+2. Build the server:
 
-- Does not execute LE programs (use [eyemind](https://github.com/eyereasoner/eyemind)).
-- Files in other folders are loaded only via explicit includes.
-- An invalid sentence may accidentally match a template in another file in the same folder, hiding the error.
-- If a single sentence requires templates from two separate sibling files at once, the server will not resolve it.
-- Quantity models (`model NAME`) get diagnostics and highlighting, but not definition/reference navigation.
+   ```sh
+   pnpm --filter le-language-server build
+   ```
+
+3. Start the server:
+
+   ```sh
+   node server/dist/server.cjs --stdio
+   ```
+
+`server/dist/server.cjs` runs without `node_modules`.
+
+## Limits
+
+- The server does not run LE programs. Use [eyemind](https://github.com/eyereasoner/eyemind).
+- The server reads files from other folders only through an include.
+- A wrong sentence can match a template in another file in the same folder. Then the server shows no error.
+- If one sentence needs templates from two other files in the folder, the server does not find them.
+- A quantity model (`model NAME`) gets errors and highlighting, but no navigation.
 
 ## Develop
 
@@ -28,4 +40,4 @@ See [docs/server.md](../docs/server.md).
 
 ## License
 
-[MIT](LICENSE). `dist/third-party-notices.txt` contains the licenses of packages bundled in `dist/server.cjs`.
+[MIT](LICENSE). The file `dist/third-party-notices.txt` lists the licenses of the packages in `dist/server.cjs`.
