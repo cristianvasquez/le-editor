@@ -1,9 +1,9 @@
 ---
 space-uri: https://res.internal/space/34a87679fe6b359339ded457a040dea6c08f7106
-tags: [repo/pkm]
+tags: [repo/push-mirrors]
 layout: node.js
 ---
-# [le-editor](https://res.internal/repo/34a87679fe6b359339ded457a040dea6c08f7106)
+# le-editor
 
 This repository contains the language server and editor extensions for Logical English (`.le` files). They give an editor error messages, spelling warnings, navigation, and highlighting.
 
