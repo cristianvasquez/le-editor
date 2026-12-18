@@ -1,9 +1,17 @@
 // The semantic token types, one for each role of the highlight query of tree-sitter-le.
 // The rule: the capture "variable" gives the type "leVariable" ("le" + the role with a capital).
-// scripts/build.mjs writes their colors to dist/colors.json.
+// scripts/build.js writes their colors to dist/colors.json.
 export const TOKEN_TYPES = [
-  'leVariable', 'leShort', 'leRelation', 'leValue', 'leNumber', 'leStructure', 'leNegation',
-  'leFunction', 'lePunctuation', 'leComment',
+  'leVariable',
+  'leShort',
+  'leRelation',
+  'leValue',
+  'leNumber',
+  'leStructure',
+  'leNegation',
+  'leFunction',
+  'lePunctuation',
+  'leComment',
 ] as const;
 export type TokenType = (typeof TOKEN_TYPES)[number];
 

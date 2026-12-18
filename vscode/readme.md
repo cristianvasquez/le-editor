@@ -49,7 +49,7 @@ There is no published extension yet. Build it from a checkout of [le-editor](htt
 
 ## Develop
 
-See [docs/development.md](docs/development.md).
+See [docs/vscode.md](../docs/vscode.md).
 
 ## License
 

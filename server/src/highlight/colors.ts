@@ -1,4 +1,4 @@
-// The colors of the token types, from palettes.json of tree-sitter-le. scripts/build.mjs writes
+// The colors of the token types, from palettes.json of tree-sitter-le. scripts/build.js writes
 // them for the active palette to dist/colors.json; the plugins read that file.
 import { DESCRIPTIONS, roleOf, TOKEN_TYPES, type TokenType } from './roles';
 

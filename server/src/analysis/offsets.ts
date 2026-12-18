@@ -11,7 +11,11 @@ export function mapOffset(oldText: string, newText: string, offset: number): num
   let prefix = 0;
   while (prefix < shorter && oldText.charCodeAt(prefix) === newText.charCodeAt(prefix)) prefix++;
   let suffix = 0;
-  while (suffix < shorter - prefix && oldText.charCodeAt(oldText.length - 1 - suffix) === newText.charCodeAt(newText.length - 1 - suffix)) suffix++;
+  while (
+    suffix < shorter - prefix &&
+    oldText.charCodeAt(oldText.length - 1 - suffix) === newText.charCodeAt(newText.length - 1 - suffix)
+  )
+    suffix++;
   if (offset >= oldText.length - suffix) return offset + newText.length - oldText.length;
   if (offset < prefix) return offset;
   return null;

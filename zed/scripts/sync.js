@@ -1,4 +1,4 @@
-// node scripts/sync.mjs
+// node scripts/sync.js
 // Copies the files of ../server/dist into this extension:
 // languages/le/semantic_token_rules.json (from colors.json), the grammar rev in extension.toml (from source.json) and grammars/le.wasm.
 // Then builds extension.wasm, which contains the path of server/dist/server.cjs.
@@ -17,7 +17,10 @@ function fail(message) {
 
 function mainServerFolder() {
   try {
-    const common = execFileSync('git', ['-C', root, 'rev-parse', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const common = execFileSync('git', ['-C', root, 'rev-parse', '--git-common-dir'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
     return join(dirname(resolve(root, common)), 'server');
   } catch {
     return resolve(root, '../server');
@@ -54,7 +57,7 @@ const rules = colors.map((c) => {
   if (c.italic) rule.font_style = 'italic';
   return rule;
 });
-update('languages/le/semantic_token_rules.json', JSON.stringify(rules, null, 2) + '\n');
+update('languages/le/semantic_token_rules.json', `${JSON.stringify(rules, null, 2)}\n`);
 
 // Grammar: the rev in extension.toml and the wasm file.
 const { rev } = JSON.parse(readFileSync(join(dist, 'source.json'), 'utf8'));

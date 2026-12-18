@@ -12,16 +12,21 @@
     "node": ">=22"
   },
   "scripts": {
+    "check": "biome check",
+    "format": "biome check --write",
     "build": "pnpm --filter le-language-server build && pnpm --filter vscode-le build",
     "typecheck": "pnpm --filter le-language-server typecheck && pnpm --filter vscode-le typecheck",
     "test": "pnpm --filter le-language-server test && pnpm --filter vscode-le test",
-    "verify": "pnpm --filter le-language-server verify && pnpm --filter vscode-le verify",
+    "verify": "pnpm check && pnpm --filter le-language-server verify && pnpm --filter vscode-le verify",
     "smoke:vscode": "pnpm --filter vscode-le smoke",
     "sync:vscode": "pnpm --filter vscode-le sync",
     "install:vscode": "pnpm --filter vscode-le install-extension",
-    "sync:zed": "node zed/scripts/sync.mjs",
-    "sync-grammar": "node scripts/sync-grammar.mjs",
-    "update-plugins": "node scripts/update-plugins.mjs"
+    "sync:zed": "node zed/scripts/sync.js",
+    "sync-grammar": "node scripts/sync-grammar.js",
+    "update-plugins": "node scripts/update-plugins.js"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.21.0",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11"
+  }
 }

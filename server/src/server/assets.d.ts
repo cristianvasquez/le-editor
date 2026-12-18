@@ -1,4 +1,4 @@
-// scripts/build.mjs puts these files in dist/server.cjs (esbuild loaders binary and text).
+// scripts/build.js puts these files in dist/server.cjs (esbuild loaders binary and text).
 declare module '*.wasm' {
   const bytes: Uint8Array;
   export default bytes;

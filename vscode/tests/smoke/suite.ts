@@ -1,4 +1,4 @@
-// The suite of `pnpm smoke`. scripts/smoke.mjs bundles it and gives it to VS Code as
+// The suite of `pnpm smoke`. scripts/smoke.js bundles it and gives it to VS Code as
 // --extensionTestsPath. It runs in the extension host, in a workspace that is a temporary
 // copy of tests/fixtures. It writes one line for each check to ../smoke-report.txt and
 // throws on the first failure; then VS Code exits with code 1.
@@ -34,7 +34,10 @@ async function textOf(uri: vscode.Uri, range: vscode.Range): Promise<string> {
 }
 
 /** The diagnostics of a document when `done` accepts them. Rejects after TIMEOUT. */
-function diagnosticsOf(uri: vscode.Uri, done: (d: readonly vscode.Diagnostic[]) => boolean): Promise<readonly vscode.Diagnostic[]> {
+function diagnosticsOf(
+  uri: vscode.Uri,
+  done: (d: readonly vscode.Diagnostic[]) => boolean,
+): Promise<readonly vscode.Diagnostic[]> {
   return new Promise((resolve, reject) => {
     const test = () => {
       const diagnostics = vscode.languages.getDiagnostics(uri);
@@ -46,7 +49,11 @@ function diagnosticsOf(uri: vscode.Uri, done: (d: readonly vscode.Diagnostic[]) 
     };
     const timer = setTimeout(() => {
       listener.dispose();
-      reject(new Error(`no diagnostics for ${uri.fsPath} after ${TIMEOUT / 1000} s: ${JSON.stringify(vscode.languages.getDiagnostics(uri).map((d) => d.message))}`));
+      reject(
+        new Error(
+          `no diagnostics for ${uri.fsPath} after ${TIMEOUT / 1000} s: ${JSON.stringify(vscode.languages.getDiagnostics(uri).map((d) => d.message))}`,
+        ),
+      );
     }, TIMEOUT);
     const listener = vscode.languages.onDidChangeDiagnostics(test);
     test();
@@ -84,13 +91,26 @@ export async function run(): Promise<void> {
   );
 
   // Highlighting.
-  const legend = await vscode.commands.executeCommand<vscode.SemanticTokensLegend>('vscode.provideDocumentSemanticTokensLegend', eu.uri);
-  const colors = await vscode.commands.executeCommand<vscode.SemanticTokens>('vscode.provideDocumentSemanticTokens', eu.uri);
+  const legend = await vscode.commands.executeCommand<vscode.SemanticTokensLegend>(
+    'vscode.provideDocumentSemanticTokensLegend',
+    eu.uri,
+  );
+  const colors = await vscode.commands.executeCommand<vscode.SemanticTokens>(
+    'vscode.provideDocumentSemanticTokens',
+    eu.uri,
+  );
   const used = new Set<string>();
   for (let i = 3; i < colors.data.length; i += 5) used.add(legend.tokenTypes[colors.data[i]]);
-  const colorRules = vscode.workspace.getConfiguration('editor').get<{ rules?: Record<string, unknown> }>('semanticTokenColorCustomizations')?.rules ?? {};
+  const colorRules =
+    vscode.workspace
+      .getConfiguration('editor')
+      .get<{ rules?: Record<string, unknown> }>('semanticTokenColorCustomizations')?.rules ?? {};
   const uncolored = [...used].filter((type) => !colorRules[type]);
-  check('highlighting', used.size >= 7 && uncolored.length === 0, `${colors.data.length / 5} tokens, ${used.size} types, without a color: ${uncolored.length}`);
+  check(
+    'highlighting',
+    used.size >= 7 && uncolored.length === 0,
+    `${colors.data.length / 5} tokens, ${used.size} types, without a color: ${uncolored.length}`,
+  );
 
   // Find references from a template declaration, in the files of its folder.
   const rules = await open(root, 'rdf/rules-en.le');
@@ -103,14 +123,19 @@ export async function run(): Promise<void> {
   const counts = `rules-en ${count('rdf/rules-en.le')}, scenarios-en ${count('rdf/scenarios-en.le')}, mapping-en ${count('rdf/mapping-en.le')}`;
   check(
     'references with the declaration',
-    references.length === 9 && count('rdf/rules-en.le') === 2 && count('rdf/scenarios-en.le') === 6 && count('rdf/mapping-en.le') === 1,
+    references.length === 9 &&
+      count('rdf/rules-en.le') === 2 &&
+      count('rdf/scenarios-en.le') === 6 &&
+      count('rdf/mapping-en.le') === 1,
     `${references.length} locations (${counts})`,
   );
 
   // Diagnostics of a file with two wrong sentences.
   const wrong = await open(root, 'cases/two-errors.le');
   const diagnostics = await diagnosticsOf(wrong.uri, (d) => d.length >= 2);
-  const lines = diagnostics.map((d) => `${d.range.start.line + 1} ${vscode.DiagnosticSeverity[d.severity]} [${d.source}] ${d.message}`);
+  const lines = diagnostics.map(
+    (d) => `${d.range.start.line + 1} ${vscode.DiagnosticSeverity[d.severity]} [${d.source}] ${d.message}`,
+  );
   check(
     'diagnostics',
     diagnostics.length === 2 &&

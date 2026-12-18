@@ -10,8 +10,7 @@ declare module 'eyemind' {
     folded?: string;
   }
   export type LeTemplatePart =
-    | { word: string; text: string; alternate?: string | null }
-    | { place: true; name: string };
+    { word: string; text: string; alternate?: string | null } | { place: true; name: string };
   export interface LeTemplate {
     parts: LeTemplatePart[];
     text?: string;

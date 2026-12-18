@@ -31,7 +31,10 @@ function treeSitterCli() {
     execFileSync('tree-sitter', ['--version'], { stdio: 'ignore' });
     return 'tree-sitter';
   } catch {
-    const mason = join(process.env.HOME ?? '', '.local/share/nvim/mason/packages/tree-sitter-cli/tree-sitter-linux-x64');
+    const mason = join(
+      process.env.HOME ?? '',
+      '.local/share/nvim/mason/packages/tree-sitter-cli/tree-sitter-linux-x64',
+    );
     if (existsSync(mason)) return mason;
     fail('no tree-sitter CLI: put it on PATH or set TREE_SITTER');
   }
@@ -46,7 +49,8 @@ const rev = git(source, 'rev-parse', 'HEAD');
 const palettes = JSON.parse(git(source, 'show', `${rev}:palettes.json`));
 const palette = process.argv[2];
 if (palette) {
-  if (!palettes.palettes[palette]) fail(`no palette "${palette}"; the palettes are: ${Object.keys(palettes.palettes).join(', ')}`);
+  if (!palettes.palettes[palette])
+    fail(`no palette "${palette}"; the palettes are: ${Object.keys(palettes.palettes).join(', ')}`);
   palettes.active = palette;
 }
 
@@ -54,13 +58,15 @@ if (palette) {
 const cli = treeSitterCli();
 const work = mkdtempSync(join(tmpdir(), 'sync-grammar-'));
 try {
-  execFileSync('sh', ['-c', `git -C "$1" archive "$2" | tar -x -C "$3"`, 'sh', source, rev, work], { stdio: 'inherit' });
+  execFileSync('sh', ['-c', `git -C "$1" archive "$2" | tar -x -C "$3"`, 'sh', source, rev, work], {
+    stdio: 'inherit',
+  });
   const out = join(root, 'server/grammar');
   mkdirSync(out, { recursive: true });
   execFileSync(cli, ['build', '--wasm', '-o', join(out, 'le.wasm'), work], { cwd: work, stdio: 'inherit' });
   writeFileSync(join(out, 'highlights.scm'), readFileSync(join(work, 'queries/highlights.scm')));
-  writeFileSync(join(out, 'palettes.json'), JSON.stringify(palettes, null, 2) + '\n');
-  writeFileSync(join(out, 'source.json'), JSON.stringify({ rev }, null, 2) + '\n');
+  writeFileSync(join(out, 'palettes.json'), `${JSON.stringify(palettes, null, 2)}\n`);
+  writeFileSync(join(out, 'source.json'), `${JSON.stringify({ rev }, null, 2)}\n`);
   console.log(`sync-grammar: server/grammar/ from ${source} at ${rev}, palette ${palettes.active}`);
 } finally {
   rmSync(work, { recursive: true, force: true });

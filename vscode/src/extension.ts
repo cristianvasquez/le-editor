@@ -1,7 +1,12 @@
 // The VS Code client: it starts dist/server.cjs for the .le files on the disk.
 // The server registers its own file watcher (**/*.{le,pl}), thus the client adds none.
 import type { ExtensionContext } from 'vscode';
-import { LanguageClient, TransportKind, type LanguageClientOptions, type ServerOptions } from 'vscode-languageclient/node';
+import {
+  LanguageClient,
+  type LanguageClientOptions,
+  type ServerOptions,
+  TransportKind,
+} from 'vscode-languageclient/node';
 
 let client: LanguageClient | undefined;
 

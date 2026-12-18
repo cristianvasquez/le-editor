@@ -19,7 +19,7 @@ The files in `tests/fixtures` are copies of the examples of logic-as-english. Do
 
 ## Analysis
 
-`src/analysis` compiles LE files with a patched eyemind. It gives the template of each sentence and all errors. It does not import `vscode` or `vscode-languageserver`. `pnpm build` bundles it to `dist/analysis.js`.
+`src/analysis` compiles LE files with a patched eyemind. It gives the template of each sentence and all errors. It does not import `vscode` or `vscode-languageserver`. `pnpm build` bundles it to `dist/analysis.cjs`.
 
 Offsets start at 0 in the text of a file. A span has an inclusive start and an exclusive end. Paths are absolute and normalized. A sibling is another `.le` file of the same folder.
 
@@ -136,7 +136,7 @@ The colors are in `palettes.json` of tree-sitter-le. Its development document de
 
 ## Files for the plugins
 
-`pnpm build` writes these files to `dist/`. The sync scripts of vscode-le and zed-le (`scripts/sync.mjs`) read them.
+`pnpm build` writes these files to `dist/`. The sync scripts of `vscode/` and `zed/` (`scripts/sync.js`) read them.
 
 | File | Content |
 |------|---------|
@@ -166,7 +166,7 @@ Do not edit the files in `server/grammar/`. `pnpm sync-grammar` at the repositor
 
 1. It runs `pnpm sync-grammar [palette]`. This command writes the files in `server/grammar/` from the commit of `tree-sitter-le`. It builds `le.wasm` with `tree-sitter build --wasm` from a copy of the commit. The palette argument changes `active` in the copy only.
 2. It builds `server/`.
-3. It runs `node scripts/sync.mjs` in `vscode/` and in `zed/`.
+3. It runs `node scripts/sync.js` in `vscode/` and in `zed/`.
 4. It runs `pnpm install-extension` in `vscode/`. Thus the extension contains `server/dist/server.cjs` of this checkout.
 5. It prints the changed files, the commit of `tree-sitter-le` and the palette.
 

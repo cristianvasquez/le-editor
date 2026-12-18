@@ -10,13 +10,13 @@
   },
   "publisher": "cristianvasquez",
   "version": "0.0.1",
-  "type": "commonjs",
+  "type": "module",
   "private": true,
   "engines": {
     "vscode": "^1.91.0",
     "node": ">=22"
   },
-  "main": "./dist/extension.js",
+  "main": "./dist/extension.cjs",
   "activationEvents": [
     "onLanguage:le"
   ],
@@ -119,11 +119,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/build.mjs",
-    "sync": "node scripts/sync.mjs",
-    "test": "node scripts/sync.mjs --check",
+    "build": "node scripts/build.js",
+    "sync": "node scripts/sync.js",
+    "test": "node scripts/sync.js --check",
     "verify": "pnpm typecheck && pnpm build && pnpm test",
-    "smoke": "pnpm build && node scripts/smoke.mjs",
+    "smoke": "pnpm build && node scripts/smoke.js",
     "package": "pnpm build && vsce package --no-dependencies -o dist/vscode-le.vsix",
     "install-extension": "pnpm package && code --install-extension dist/vscode-le.vsix --force"
   },

@@ -29,7 +29,9 @@ describe('analyze: the examples', () => {
     const text = readFile(fixture('eu-council-voting-en.le'));
     expect(analysis.templates.map((t) => t.text)).toContain('*a proposal* has *a number* countries in favour');
     for (const template of analysis.templates) expect(text.slice(template.start, template.end)).toBe(template.text);
-    const match = analysis.matches.find((m) => text.slice(m.start, m.end) === 'the proposal has a number countries in favour');
+    const match = analysis.matches.find(
+      (m) => text.slice(m.start, m.end) === 'the proposal has a number countries in favour',
+    );
     expect(match?.template?.text).toBe('*a proposal* has *a number* countries in favour');
     expect(match?.fills.map((fill) => fill && text.slice(fill.start, fill.end))).toEqual(['the proposal', 'a number']);
   });
@@ -38,7 +40,9 @@ describe('analyze: the examples', () => {
     const builtin = analyzeFixture('rdf/rules-en.le').matches.filter((m) => m.template === null);
     expect(builtin.length).toBeGreaterThan(0);
     expect(builtin.every((m) => !m.builtinIs)).toBe(true); // "is before", "is an adult", "days after"
-    const misspelled = analyzeFixture('cases/misspelled.le').matches.find((m) => m.words.join(' ') === 'which proposal is adoptd');
+    const misspelled = analyzeFixture('cases/misspelled.le').matches.find(
+      (m) => m.words.join(' ') === 'which proposal is adoptd',
+    );
     expect(misspelled).toMatchObject({ template: null, builtinIs: true });
   });
 });
@@ -59,7 +63,9 @@ describe('analyze: errors', () => {
     const analysis = analyzeFixture('cases/unclosed.le');
     expect(analysis.complete).toBe(false);
     expect(analysis.matches).toEqual([]);
-    expect(analysis.errors).toEqual([{ file: fixture('cases/unclosed.le'), line: 4, reason: 'a place in a template needs a closing *' }]);
+    expect(analysis.errors).toEqual([
+      { file: fixture('cases/unclosed.le'), line: 4, reason: 'a place in a template needs a closing *' },
+    ]);
   });
 
   it('gives 24 errors for rdf/scenarios-en alone', () => {

@@ -8,7 +8,7 @@
     "url": "git+https://github.com/cristianvasquez/le-editor.git",
     "directory": "server"
   },
-  "type": "commonjs",
+  "type": "module",
   "bin": {
     "le-language-server": "dist/server.cjs"
   },
@@ -22,7 +22,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.js",
     "test": "vitest run",
     "verify": "pnpm typecheck && pnpm build && pnpm test"
   },

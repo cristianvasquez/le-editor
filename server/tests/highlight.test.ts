@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { colorsOf, type Palettes } from '../src/highlight/colors';
 import { roleOf, TOKEN_TYPES, typeOf } from '../src/highlight/roles';
 
-const grammar = resolve(__dirname, '../grammar');
+const grammar = resolve(import.meta.dirname, '../grammar');
 const palettes: Palettes = JSON.parse(readFileSync(resolve(grammar, 'palettes.json'), 'utf8'));
 
 /** The capture names of a query: "@name" outside strings and comments. */
@@ -50,13 +50,44 @@ describe('the colors', () => {
   it('take italic, bold (font_weight >= 600) and background from the palette, and leave out the keys without a value', () => {
     const test: Palettes = {
       active: 't',
-      common: { comment: { color: '#111111', font_style: 'italic' }, function: { color: '#222222' }, punctuation: { color: '#333333' } },
-      palettes: { t: { about: 'test', variable: { color: '#444444', font_weight: 600, background_color: '#00000080' }, short: { color: '#555555', font_weight: 500 }, relation: { color: '#666666' }, value: { color: '#777777' }, number: { color: '#888888' }, structure: { color: '#999999' }, negation: { color: '#aaaaaa' }, comment: { color: '#bbbbbb' } } },
+      common: {
+        comment: { color: '#111111', font_style: 'italic' },
+        function: { color: '#222222' },
+        punctuation: { color: '#333333' },
+      },
+      palettes: {
+        t: {
+          about: 'test',
+          variable: { color: '#444444', font_weight: 600, background_color: '#00000080' },
+          short: { color: '#555555', font_weight: 500 },
+          relation: { color: '#666666' },
+          value: { color: '#777777' },
+          number: { color: '#888888' },
+          structure: { color: '#999999' },
+          negation: { color: '#aaaaaa' },
+          comment: { color: '#bbbbbb' },
+        },
+      },
     };
     const colors = colorsOf(test, 't');
-    expect(colors[0]).toEqual({ type: 'leVariable', description: 'Logical English: A place or a variable', color: '#444444', bold: true, background: '#00000080' });
-    expect(colors[1]).toEqual({ type: 'leShort', description: 'Logical English: The short name of a variable', color: '#555555' });
-    expect(colors[9]).toEqual({ type: 'leComment', description: 'Logical English: A comment', color: '#bbbbbb', italic: true });
+    expect(colors[0]).toEqual({
+      type: 'leVariable',
+      description: 'Logical English: A place or a variable',
+      color: '#444444',
+      bold: true,
+      background: '#00000080',
+    });
+    expect(colors[1]).toEqual({
+      type: 'leShort',
+      description: 'Logical English: The short name of a variable',
+      color: '#555555',
+    });
+    expect(colors[9]).toEqual({
+      type: 'leComment',
+      description: 'Logical English: A comment',
+      color: '#bbbbbb',
+      italic: true,
+    });
     expect(() => colorsOf(test, 'none')).toThrow(/no palette "none"/);
   });
 });

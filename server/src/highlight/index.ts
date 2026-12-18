@@ -1,11 +1,9 @@
 // The colors of a .le text: the tree-sitter grammar and the highlight query of tree-sitter-le.
-// require, not import: the ESM build of web-tree-sitter does not run in a CommonJS bundle.
-import treeSitter = require('web-tree-sitter');
+// Note: scripts/build.js aliases web-tree-sitter to its CommonJS entry for the standalone dist/server.cjs bundle.
+import { Language, Parser, Query } from 'web-tree-sitter';
 import { TOKEN_TYPES, typeOf } from './roles';
 
 export { TOKEN_TYPES, typeOf } from './roles';
-
-const { Language, Parser, Query } = treeSitter;
 
 /** A token on one line. `type` is an index in TOKEN_TYPES. Offsets are in the text. */
 export interface Token {
@@ -38,7 +36,9 @@ export async function highlighter({ runtime, grammar, query: source }: Assets): 
     try {
       const spans = query.captures(tree.rootNode).flatMap(({ name, node, patternIndex }) => {
         const type = typeOf(name);
-        return type ? [{ start: node.startIndex, end: node.endIndex, patternIndex, type: TOKEN_TYPES.indexOf(type) }] : [];
+        return type
+          ? [{ start: node.startIndex, end: node.endIndex, patternIndex, type: TOKEN_TYPES.indexOf(type) }]
+          : [];
       });
       // As in the editors: an inner node wins from an outer node, and for one node the later pattern wins.
       spans.sort((a, b) => b.end - b.start - (a.end - a.start) || a.patternIndex - b.patternIndex);

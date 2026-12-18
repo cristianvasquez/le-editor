@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { definitionAt, referencesTo, type Analysis, type Match } from '../src/analysis';
+import { type Analysis, definitionAt, type Match, referencesTo } from '../src/analysis';
 import { analyzeFixture, fixture, offsetOf, readFile } from './helpers';
 
 const eu = 'eu-council-voting-en.le';
@@ -8,14 +8,20 @@ describe('definitionAt', () => {
   it('gives the template of the sentence at the offset', () => {
     const analysis = analyzeFixture(eu);
     const offset = offsetOf(eu, 'a proposal has enough countries\n    if', 5);
-    expect(definitionAt(analysis, fixture(eu), offset)).toMatchObject({ file: fixture(eu), text: '*a proposal* has enough countries' });
+    expect(definitionAt(analysis, fixture(eu), offset)).toMatchObject({
+      file: fixture(eu),
+      text: '*a proposal* has enough countries',
+    });
   });
 
   it('gives the template itself for an offset in a template declaration', () => {
     const analysis = analyzeFixture(eu);
     const offset = offsetOf(eu, '*a proposal* can be blocked', 3);
     const template = definitionAt(analysis, fixture(eu), offset);
-    expect(template).toMatchObject({ text: '*a proposal* can be blocked', start: offsetOf(eu, '*a proposal* can be blocked') });
+    expect(template).toMatchObject({
+      text: '*a proposal* can be blocked',
+      start: offsetOf(eu, '*a proposal* can be blocked'),
+    });
   });
 
   it('gives null outside the sentences, and for another file', () => {
@@ -37,7 +43,8 @@ describe('definitionAt', () => {
     expect(call?.fills.map((fill) => fill && text.slice(fill.start, fill.end))).toEqual(['(2 + 1)']);
     const template = definitionAt(analysis, fixture(name), offsetOf(name, 'double of (2', 2));
     expect(template?.text).toBe('the double of *a number* is *a result*');
-    for (const match of analysis.matches) expect([match.start, match.end]).toEqual([expect.any(Number), expect.any(Number)]);
+    for (const match of analysis.matches)
+      expect([match.start, match.end]).toEqual([expect.any(Number), expect.any(Number)]);
   });
 
   it('gives one match for each occurrence of the same function call in one rule', () => {
@@ -45,15 +52,27 @@ describe('definitionAt', () => {
     const analysis = analyzeFixture(name);
     const text = readFile(fixture(name));
     const calls = analysis.matches.filter((m) => text.slice(m.start, m.end) === 'the double of the thing');
-    expect(calls.map((m) => m.start)).toEqual([offsetOf(name, 'the double of the thing'), text.lastIndexOf('the double of the thing')]);
+    expect(calls.map((m) => m.start)).toEqual([
+      offsetOf(name, 'the double of the thing'),
+      text.lastIndexOf('the double of the thing'),
+    ]);
     expect(calls[0].start).not.toBe(calls[1].start);
     expect(calls.every((m) => m.template?.text === 'the double of *a number* is *a result*')).toBe(true);
   });
 
   it('gives the smallest match with a template that contains the offset', () => {
     const ref = (start: number, end: number) => ({ file: '/w/t.le', start, end, text: 't' });
-    const match = (start: number, end: number, template: Match['template']): Match =>
-      ({ file: '/w/a.le', start, end, kind: 'clause', template, fills: [], builtinIs: false, words: [], copula: null });
+    const match = (start: number, end: number, template: Match['template']): Match => ({
+      file: '/w/a.le',
+      start,
+      end,
+      kind: 'clause',
+      template,
+      fills: [],
+      builtinIs: false,
+      words: [],
+      copula: null,
+    });
     const analysis: Analysis = {
       templates: [],
       errors: [],
@@ -69,11 +88,18 @@ describe('referencesTo', () => {
   it('gives the matches of a template, also in other files', () => {
     const analysis = analyzeFixture('primer-what-if-en.le');
     const counts = new Map<string, number>();
-    for (const m of analysis.matches) if (m.template) counts.set(`${m.template.file}:${m.template.start}`, (counts.get(`${m.template.file}:${m.template.start}`) ?? 0) + 1);
+    for (const m of analysis.matches)
+      if (m.template)
+        counts.set(
+          `${m.template.file}:${m.template.start}`,
+          (counts.get(`${m.template.file}:${m.template.start}`) ?? 0) + 1,
+        );
     for (const template of analysis.templates) {
       const references = referencesTo(analysis, template);
       expect(references).toHaveLength(counts.get(`${template.file}:${template.start}`) ?? 0);
-      expect(references.every((m) => m.template?.start === template.start && m.template.file === template.file)).toBe(true);
+      expect(references.every((m) => m.template?.start === template.start && m.template.file === template.file)).toBe(
+        true,
+      );
     }
   });
 

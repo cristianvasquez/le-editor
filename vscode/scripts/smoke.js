@@ -7,9 +7,19 @@
 // - VS Code starts in a new process group. At the end the script stops that group only.
 // Exit code 0 when all checks pass, else 1.
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
@@ -20,8 +30,8 @@ if (!existsSync(executable)) {
   console.error(`smoke: VS Code is not at ${executable}; set LE_VSCODE`);
   process.exit(1);
 }
-if (!existsSync(join(repository, 'dist/extension.js')) || !existsSync(join(repository, 'dist/server.cjs'))) {
-  console.error('smoke: dist/extension.js or dist/server.cjs is missing; run pnpm build');
+if (!existsSync(join(repository, 'dist/extension.cjs')) || !existsSync(join(repository, 'dist/server.cjs'))) {
+  console.error('smoke: dist/extension.cjs or dist/server.cjs is missing; run pnpm build');
   process.exit(1);
 }
 
@@ -44,7 +54,7 @@ writeFileSync(
     'security.workspace.trust.enabled': false,
   }),
 );
-cpSync(join(repository, 'tests/fixtures'), workspace, { recursive: true });
+cpSync(resolve(repository, '../server/tests/fixtures'), workspace, { recursive: true });
 // A file with two wrong sentences: three-errors.le with "Dan lieks water" corrected.
 const three = readFileSync(join(workspace, 'cases/three-errors.le'), 'utf8');
 writeFileSync(join(workspace, 'cases/two-errors.le'), three.replace('Dan lieks water.', 'Dan likes water.'));
@@ -62,7 +72,8 @@ await build({
 
 const env = { ...process.env };
 for (const name of Object.keys(env)) {
-  if (name.startsWith('VSCODE_') || name.startsWith('ELECTRON_') || name === 'DISPLAY' || name === 'WAYLAND_DISPLAY') delete env[name];
+  if (name.startsWith('VSCODE_') || name.startsWith('ELECTRON_') || name === 'DISPLAY' || name === 'WAYLAND_DISPLAY')
+    delete env[name];
 }
 const args = [
   workspace,
@@ -147,10 +158,14 @@ const lines = existsSync(report) ? readFileSync(report, 'utf8').trimEnd().split(
 for (const line of lines) console.log(line);
 const failed = code !== 0 || lines.length === 0 || lines.some((l) => l.startsWith('FAIL')) || left.length > 0;
 if (failed) {
-  console.error(`smoke: VS Code exit code ${code}; ${lines.length} report line(s); processes left in its group: ${left.length}`);
+  console.error(
+    `smoke: VS Code exit code ${code}; ${lines.length} report line(s); processes left in its group: ${left.length}`,
+  );
   const tail = readFileSync(output, 'utf8').trimEnd().split('\n').slice(-40).join('\n');
   console.error(`smoke: last lines of the output of VS Code:\n${tail}`);
 }
-console.log(`smoke: ${failed ? 'FAIL' : 'ok'}, VS Code ${executable}, exit code ${code}, ${seconds} s, processes left in its group: ${left.length}`);
+console.log(
+  `smoke: ${failed ? 'FAIL' : 'ok'}, VS Code ${executable}, exit code ${code}, ${seconds} s, processes left in its group: ${left.length}`,
+);
 rmSync(temp, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);

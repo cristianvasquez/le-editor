@@ -1,5 +1,5 @@
-import { compileLe, type LeTemplate, type LeToken } from 'eyemind';
 import { resolve } from 'node:path';
+import { compileLe, type LeTemplate, type LeToken } from 'eyemind';
 import type { Analysis, Input, LeError, Match, ReadFile, Span, Template, TemplatePart, TemplateRef } from './types';
 
 const spanOf = (tokens: LeToken[]): Span => ({ start: tokens[0].start, end: tokens[tokens.length - 1].end });
@@ -26,11 +26,13 @@ function spanner(entryTokens: LeToken[], sentenceTokens: LeToken[]): (tokens: un
   });
   return (tokens) => {
     if (!Array.isArray(tokens)) return null;
-    const spans = (tokens as LeToken[]).map((token) => (hasSpan(token) ? token : found.get(token))).filter((span) => span !== undefined);
+    const spans = (tokens as LeToken[])
+      .map((token) => (hasSpan(token) ? token : found.get(token)))
+      .filter((span) => span !== undefined);
     return spans.length ? { start: spans[0].start, end: spans[spans.length - 1].end } : null;
   };
 }
-const lower = (token: LeToken) => (token.kind === 'word' ? token.folded ?? token.text.toLowerCase() : token.text);
+const lower = (token: LeToken) => (token.kind === 'word' ? (token.folded ?? token.text.toLowerCase()) : token.text);
 
 // A quantity model ("model NAME" after the comments, or after a first line
 // that declares the language) is expanded by eyemind to another text. Its
@@ -63,7 +65,11 @@ function copulaOf(tokens: LeToken[], fills: unknown[]): number | null {
 
 const partsOf = (template: LeTemplate): TemplatePart[] =>
   template.parts.map((part) =>
-    'place' in part ? { place: true, name: part.name } : part.alternate ? { word: part.word, alternate: part.alternate } : { word: part.word },
+    'place' in part
+      ? { place: true, name: part.name }
+      : part.alternate
+        ? { word: part.word, alternate: part.alternate }
+        : { word: part.word },
   );
 
 /** The error of eyemind as file, line and reason. */

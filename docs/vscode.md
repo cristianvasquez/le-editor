@@ -16,7 +16,7 @@ pnpm smoke
 
 ## Where to change what
 
-- **The colors and the highlight query:** change `palettes.json` or `queries/highlights.scm` in `../tree-sitter-le`. Then run `pnpm update-plugins` at the root of `le-editor`. See [docs/development.md](../../docs/development.md).
+- **The colors and the highlight query:** change `palettes.json` or `queries/highlights.scm` in `../tree-sitter-le`. Then run `pnpm update-plugins` at the root of `le-editor`. See [docs/development.md](development.md).
 - **Definition, references, diagnostics and highlighting:** change `server/`.
 - **Comments and brackets:** change `language-configuration.json` in `vscode/`.
 
@@ -28,7 +28,7 @@ In `language-configuration.json`, `colorizedBracketPairs` is empty, because the 
 
 `pnpm build` and `pnpm sync` read the files of `server/` from `$LE_LANGUAGE_SERVER`, or `../server` by default.
 
-`pnpm build` bundles `src/extension.ts` to `dist/extension.js` and copies `dist/server.cjs` of the server. It also writes the licenses of the packages in these two files to `dist/third-party-notices.txt`. If a file of the server is missing, the build stops and prints the command to build it.
+`pnpm build` bundles `src/extension.ts` to `dist/extension.cjs` and copies `dist/server.cjs` of the server. It also writes the licenses of the packages in these two files to `dist/third-party-notices.txt`. If a file of the server is missing, the build stops and prints the command to build it.
 
 ## Checks
 
@@ -36,7 +36,7 @@ In `language-configuration.json`, `colorizedBracketPairs` is empty, because the 
 
 1. `pnpm typecheck` checks the types.
 2. `pnpm build` builds the extension.
-3. `pnpm test` runs `node scripts/sync.mjs --check`. It fails when `package.json` does not agree with `dist/colors.json` of the server.
+3. `pnpm test` runs `node scripts/sync.js --check`. It fails when `package.json` does not agree with `dist/colors.json` of the server.
 
 `pnpm smoke` tests the extension in a real VS Code. `pnpm verify` does not run it. The tests are in `tests/smoke/suite.ts`. They check definition, references, highlighting, and the diagnostics of a file with two wrong sentences.
 
@@ -49,6 +49,6 @@ In `language-configuration.json`, `colorizedBracketPairs` is empty, because the 
 
 `pnpm package` makes `dist/vscode-le.vsix`. `pnpm install-extension` makes this file and installs it with `code --install-extension`. `.vscodeignore` keeps only these files:
 
-- `dist/extension.js`, `dist/server.cjs` and `dist/third-party-notices.txt`
+- `dist/extension.cjs`, `dist/server.cjs` and `dist/third-party-notices.txt`
 - `package.json` and `language-configuration.json`
 - `readme.md` and `LICENSE`

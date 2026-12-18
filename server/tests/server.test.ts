@@ -1,5 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -7,23 +16,26 @@ import { analyzeInFolder, definitionAt, referencesTo } from '../src/analysis';
 import { colorsOf } from '../src/highlight/colors';
 import { TOKEN_TYPES } from '../src/highlight/roles';
 import { fixture, input, offsetOf, readFile } from './helpers';
-import { Client, positionOf, textOf, uriOf, type Range } from './lsp';
+import { Client, positionOf, type Range, textOf, uriOf } from './lsp';
 
 // The tests start a copy of dist/server.cjs, alone in an empty folder: the
 // server must run without node_modules.
-const root = resolve(__dirname, '..');
+const root = resolve(import.meta.dirname, '..');
 const work = mkdtempSync(join(tmpdir(), 'vscode-le-server-'));
 const serverFolder = join(work, 'server');
 const server = join(serverFolder, 'server.cjs');
 const clients: Client[] = [];
-const start = async (capabilities: object = { textDocument: { definition: { linkSupport: true } } }, args?: string[]) => {
+const start = async (
+  capabilities: object = { textDocument: { definition: { linkSupport: true } } },
+  args?: string[],
+) => {
   const client = await Client.start(server, capabilities, args);
   clients.push(client);
   return client;
 };
 
 beforeAll(() => {
-  execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: root });
+  execFileSync(process.execPath, ['scripts/build.js'], { cwd: root });
   mkdirSync(serverFolder);
   copyFileSync(join(root, 'dist/server.cjs'), server);
 }, 60_000);
@@ -111,7 +123,9 @@ describe('the language server', () => {
     expect(without.map((l) => textOf(text, l.range))).toContain('clean-air has 20 countries in favour');
     const withDeclaration = (await client.references(path, position, true))!;
     expect(withDeclaration).toHaveLength(expected + 1);
-    expect(withDeclaration.map((l) => textOf(text, l.range))).toContain('*a proposal* has *a number* countries in favour');
+    expect(withDeclaration.map((l) => textOf(text, l.range))).toContain(
+      '*a proposal* has *a number* countries in favour',
+    );
   });
 
   it('finds the references from a template declaration in the other files of its folder', async () => {
@@ -120,16 +134,20 @@ describe('the language server', () => {
     const text = readFile(path);
     client.open(path, text);
     const position = positionOf(text, '*a person* lives in *a place*', 12);
-    const count = (locations: Array<{ uri: string }>, file: string) => locations.filter((l) => l.uri === uriOf(fixture(file))).length;
+    const count = (locations: Array<{ uri: string }>, file: string) =>
+      locations.filter((l) => l.uri === uriOf(fixture(file))).length;
     const without = (await client.references(path, position, false))!;
     expect(count(without, 'rdf/scenarios-en.le')).toBe(6);
     expect(count(without, 'rdf/mapping-en.le')).toBe(1);
     expect(count(without, 'rdf/rules-en.le')).toBe(1);
     expect(without).toHaveLength(8);
-    for (const location of without) expect(textOf(readFile(new URL(location.uri).pathname), location.range)).toMatch(/lives in/);
+    for (const location of without)
+      expect(textOf(readFile(new URL(location.uri).pathname), location.range)).toMatch(/lives in/);
     const withDeclaration = (await client.references(path, position, true))!;
     expect(withDeclaration).toHaveLength(9);
-    expect(withDeclaration.some((l) => l.uri === uriOf(path) && textOf(text, l.range) === '*a person* lives in *a place*')).toBe(true);
+    expect(
+      withDeclaration.some((l) => l.uri === uriOf(path) && textOf(text, l.range) === '*a person* lives in *a place*'),
+    ).toBe(true);
   });
 
   it('gives each error of a file on the text of its line, without the indentation', async () => {
@@ -159,7 +177,12 @@ describe('the language server', () => {
     client.open(path, text);
     const diagnostics = await client.diagnosticsOf(uriOf(path));
     expect(diagnostics.map((d) => [d.severity, d.source, textOf(text, d.range), d.message])).toEqual([
-      [2, 'le', 'which proposal is adoptd', 'this sentence matches the built-in "* is *"; did you mean "*a proposal* is adopted"?'],
+      [
+        2,
+        'le',
+        'which proposal is adoptd',
+        'this sentence matches the built-in "* is *"; did you mean "*a proposal* is adopted"?',
+      ],
     ]);
   });
 
@@ -195,13 +218,35 @@ describe('the language server', () => {
     expect(textOf(bad, link.originSelectionRange)).toBe('Ann is happy');
     expect(await client.definition(path, positionOf(bad, 'Ann likes tea', 1))).toBeNull();
     const diagnostics = await client.diagnosticsOf(uriOf(path), (d) => d.length > 0);
-    expect(diagnostics.map((d) => [d.severity, d.range.start.line, d.message])).toEqual([[1, 5, 'a place in a template needs a closing *']]);
+    expect(diagnostics.map((d) => [d.severity, d.range.start.line, d.message])).toEqual([
+      [1, 5, 'a place in a template needs a closing *'],
+    ]);
   });
 
   it('puts the error of an included file on line 1 only when it stops the analysis', async () => {
     const client = await start();
-    const lib = ['the target language is: prolog.', '', 'the templates are:', '    *a person* is happy.', '', 'the knowledge base lib includes:', '', 'Ben is hapy.', ''].join('\n');
-    const main = ['the target language is: prolog.', '', 'the knowledge base main includes these resources:', '    lib.', '', 'the knowledge base main includes:', '', 'Ann is happy.', ''].join('\n');
+    const lib = [
+      'the target language is: prolog.',
+      '',
+      'the templates are:',
+      '    *a person* is happy.',
+      '',
+      'the knowledge base lib includes:',
+      '',
+      'Ben is hapy.',
+      '',
+    ].join('\n');
+    const main = [
+      'the target language is: prolog.',
+      '',
+      'the knowledge base main includes these resources:',
+      '    lib.',
+      '',
+      'the knowledge base main includes:',
+      '',
+      'Ann is happy.',
+      '',
+    ].join('\n');
     const dir = folder('included', { 'lib.le': lib, 'main.le': main });
     const path = join(dir, 'main.le');
     client.open(path, main);
@@ -209,13 +254,27 @@ describe('the language server', () => {
     writeFileSync(join(dir, 'lib.le'), lib.replace('*a person* is', '*a person is'));
     client.notify('workspace/didChangeWatchedFiles', { changes: [{ uri: uriOf(join(dir, 'lib.le')), type: 2 }] });
     const diagnostics = await client.diagnosticsOf(uriOf(path), (d) => d.length > 0);
-    expect(diagnostics.map((d) => [d.severity, d.range.start.line, d.message])).toEqual([[1, 0, 'lib.le: line 4: a place in a template needs a closing *']]);
+    expect(diagnostics.map((d) => [d.severity, d.range.start.line, d.message])).toEqual([
+      [1, 0, 'lib.le: line 4: a place in a template needs a closing *'],
+    ]);
   });
 
   it('analyzes a document again when a missing included file of another folder is created', async () => {
     const client = await start();
-    const lib = ['the target language is: prolog.', '', 'the templates are:', '    *a person* is happy.', ''].join('\n');
-    const main = ['the target language is: prolog.', '', 'the knowledge base main includes these resources:', '    ../shared/lib.', '', 'the knowledge base main includes:', '', 'Ann is happy.', ''].join('\n');
+    const lib = ['the target language is: prolog.', '', 'the templates are:', '    *a person* is happy.', ''].join(
+      '\n',
+    );
+    const main = [
+      'the target language is: prolog.',
+      '',
+      'the knowledge base main includes these resources:',
+      '    ../shared/lib.',
+      '',
+      'the knowledge base main includes:',
+      '',
+      'Ann is happy.',
+      '',
+    ].join('\n');
     const dir = folder('missing/main', { 'main.le': main });
     const path = join(dir, 'main.le');
     client.open(path, main);
@@ -227,21 +286,35 @@ describe('the language server', () => {
 
   it('uses the unsaved text of a sibling, and the disk again when it closes', async () => {
     const client = await start();
-    const sibling = ['the target language is: prolog.', '', 'the templates are:', '    *a person* is happy.', ''].join('\n');
-    const main = ['the target language is: prolog.', '', 'the knowledge base main includes:', '', 'Ann lives in Diemen.', ''].join('\n');
+    const sibling = ['the target language is: prolog.', '', 'the templates are:', '    *a person* is happy.', ''].join(
+      '\n',
+    );
+    const main = [
+      'the target language is: prolog.',
+      '',
+      'the knowledge base main includes:',
+      '',
+      'Ann lives in Diemen.',
+      '',
+    ].join('\n');
     const dir = folder('unsaved', { 'main.le': main, 'sibling.le': sibling });
     const path = join(dir, 'main.le');
     client.open(path, main);
     const errors = await client.diagnosticsOf(uriOf(path), (d) => d.length > 0);
     expect(errors.map((d) => d.message)).toEqual(['no template matches "Ann lives in Diemen"']);
-    const unsaved = sibling.replace('    *a person* is happy.', '    *a person* is happy,\n    *a person* lives in *a place*.');
+    const unsaved = sibling.replace(
+      '    *a person* is happy.',
+      '    *a person* is happy,\n    *a person* lives in *a place*.',
+    );
     client.open(join(dir, 'sibling.le'), unsaved);
     expect(await client.diagnosticsOf(uriOf(path), (d) => d.length === 0)).toEqual([]);
     const [link]: Link[] = await client.definition(path, positionOf(main, 'Ann lives in', 5));
     expect(link.targetUri).toBe(uriOf(join(dir, 'sibling.le')));
     expect(textOf(unsaved, link.targetRange)).toBe('*a person* lives in *a place*');
     client.close(join(dir, 'sibling.le'));
-    expect((await client.diagnosticsOf(uriOf(path), (d) => d.length > 0)).map((d) => d.message)).toEqual(['no template matches "Ann lives in Diemen"']);
+    expect((await client.diagnosticsOf(uriOf(path), (d) => d.length > 0)).map((d) => d.message)).toEqual([
+      'no template matches "Ann lives in Diemen"',
+    ]);
   });
 
   it('logs a failed request and continues', async () => {
@@ -259,7 +332,9 @@ describe('highlighting', () => {
   async function tokensOf(name: string, text: string): Promise<string[]> {
     const client = await start();
     const uri = client.open(join(folder('colors', {}), name), text);
-    const { data } = await client.request<{ data: number[] }>('textDocument/semanticTokens/full', { textDocument: { uri } });
+    const { data } = await client.request<{ data: number[] }>('textDocument/semanticTokens/full', {
+      textDocument: { uri },
+    });
     const lines = text.split('\n');
     const found: string[] = [];
     for (let i = 0, line = 0, character = 0; i < data.length; i += 5) {
@@ -274,7 +349,15 @@ describe('highlighting', () => {
   it('gives the roles of the query of tree-sitter-le', async () => {
     const text = readFile(fixture('eu-council-voting-en.le'));
     const found = await tokensOf('eu.le', text);
-    for (const token of ['leStructure: the templates are', 'leVariable: a proposal', 'leRelation: enough', 'leShort: N', 'leNumber: 20', 'leValue: normal', 'leStructure: if']) {
+    for (const token of [
+      'leStructure: the templates are',
+      'leVariable: a proposal',
+      'leRelation: enough',
+      'leShort: N',
+      'leNumber: 20',
+      'leValue: normal',
+      'leStructure: if',
+    ]) {
       expect(found).toContain(token);
     }
     expect(found.some((token) => token.startsWith('leComment: %'))).toBe(true);
@@ -302,7 +385,9 @@ describe('the files for the plugins', () => {
     expect(statSync(join(root, 'dist/server.cjs')).mode & 0o111).toBe(0o111);
     expect(json('package.json').bin).toEqual({ 'le-language-server': 'dist/server.cjs' });
     const client = await start({}, []);
-    expect(await client.request('textDocument/semanticTokens/full', { textDocument: { uri: 'file:///none.le' } })).toMatchObject({ data: [] });
+    expect(
+      await client.request('textDocument/semanticTokens/full', { textDocument: { uri: 'file:///none.le' } }),
+    ).toMatchObject({ data: [] });
   });
 
   it('writes dist/colors.json for the active palette, and copies the grammar and its commit', () => {

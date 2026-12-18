@@ -1,6 +1,6 @@
 // A small LSP client for the tests: it starts the server as a process and
 // speaks JSON-RPC with Content-Length frames on stdin and stdout.
-import { spawn, type ChildProcess } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -57,7 +57,10 @@ export class Client {
 
   /** Starts the server with these arguments (default: --stdio). */
   static async start(server: string, capabilities: object = {}, args = ['--stdio']): Promise<Client> {
-    const child = spawn(process.execPath, [server, ...args], { cwd: dirname(server), stdio: ['pipe', 'pipe', 'inherit'] });
+    const child = spawn(process.execPath, [server, ...args], {
+      cwd: dirname(server),
+      stdio: ['pipe', 'pipe', 'inherit'],
+    });
     const client = new Client(child);
     await client.request('initialize', { processId: process.pid, rootUri: null, capabilities });
     client.notify('initialized', {});
@@ -168,6 +171,8 @@ export class Client {
   async stop(): Promise<void> {
     await this.request('shutdown', null);
     this.notify('exit', null);
-    await new Promise((resolve) => (this.process.exitCode !== null ? resolve(null) : this.process.once('exit', resolve)));
+    await new Promise((resolve) =>
+      this.process.exitCode !== null ? resolve(null) : this.process.once('exit', resolve),
+    );
   }
 }

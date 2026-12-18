@@ -1,10 +1,10 @@
 # Development of le-editor
 
-This repository contains the language server and the editor extensions in one workspace:
+This repository contains the language server and editor extensions in one workspace:
 
-- `server/` (`le-language-server`) — see [server/docs/development.md](../server/docs/development.md)
-- `vscode/` (`vscode-le`) — see [vscode/docs/development.md](../vscode/docs/development.md)
-- `zed/` (`zed-le`) — see [zed/docs/development.md](../zed/docs/development.md)
+- `server/` (`le-language-server`) — see [docs/server.md](server.md)
+- `vscode/` (`vscode-le`) — see [docs/vscode.md](vscode.md)
+- `zed/` (`zed-le`) — see [docs/zed.md](zed.md)
 
 You need Node.js 22 or later and pnpm (and Rust with `wasm32-wasip2` for Zed).
 
@@ -19,8 +19,10 @@ Run these from the root of the repository:
 
 | Command | Action |
 |---------|--------|
+| `pnpm check` | Run Biome lint and format checks |
+| `pnpm format` | Format and auto-fix with Biome |
 | `pnpm build` | Build `server/` and `vscode/` |
-| `pnpm verify` | Typecheck, build and test `server/` and `vscode/` |
+| `pnpm verify` | Run Biome check, typecheck, build and test for `server/` and `vscode/` |
 | `pnpm smoke:vscode` | Run the headless VS Code smoke test |
 | `pnpm install:vscode` | Package and install the VS Code extension |
 | `pnpm sync:zed` | Sync colors/grammar from `server/dist/` and build `zed/extension.wasm` |
@@ -34,4 +36,4 @@ Run these from the root of the repository:
 4. Reload VS Code and Zed.
 5. Check `git diff` and commit the changes in this repository.
 
-`scripts/sync-grammar.mjs` reads `../tree-sitter-le` next to the main checkout (also from a git worktree). Override with `TREE_SITTER_LE`, `LE_SIBLINGS` or `TREE_SITTER`.
+`scripts/sync-grammar.js` reads `../tree-sitter-le` next to the main checkout (also from a git worktree). Override with `TREE_SITTER_LE`, `LE_SIBLINGS` or `TREE_SITTER`.

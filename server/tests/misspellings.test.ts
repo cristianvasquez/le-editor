@@ -67,7 +67,10 @@ scenario s is:
     expect(analysis.errors).toEqual([]);
     const words = (m: { words: string[] }) => m.words.join(' ');
     expect(analysis.matches.find((m) => words(m) === 'the amount is 5')).toMatchObject({ builtinIs: true, copula: 2 });
-    expect(analysis.matches.find((m) => words(m) === 'ann is on the moon')).toMatchObject({ builtinIs: true, copula: 1 });
+    expect(analysis.matches.find((m) => words(m) === 'ann is on the moon')).toMatchObject({
+      builtinIs: true,
+      copula: 1,
+    });
     expect(hiddenMisspellings(analysis).map((f) => [words(f.match), f.template.text])).toEqual([
       ['which proposal is adoptd', '*a proposal* is adopted'],
     ]);
@@ -87,7 +90,10 @@ eine Person zahlt einen Betrag
 `;
     const analysis = analyze([{ path: fixture('cases/virtual.le'), text }], readFile);
     expect(analysis.errors).toEqual([]);
-    expect(analysis.matches.find((m) => m.words.join(' ') === 'der betrag 5 ist')).toMatchObject({ builtinIs: true, copula: 3 });
+    expect(analysis.matches.find((m) => m.words.join(' ') === 'der betrag 5 ist')).toMatchObject({
+      builtinIs: true,
+      copula: 3,
+    });
     expect(hiddenMisspellings(analysis)).toEqual([]);
   });
 

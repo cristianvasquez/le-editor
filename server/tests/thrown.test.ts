@@ -10,8 +10,17 @@ vi.mock('eyemind', () => ({
 import { analyze } from '../src/analysis';
 
 const token = (start: number, text: string) => ({ text, kind: 'word', start, end: start + text.length, line: 1 });
-const sentence = { kind: 'clause', file: '/w/a.le', tokens: [token(0, 'x')], trace: [{ tokens: [token(0, 'x')], template: null, fills: [] }] };
-const thrown = Object.assign(new Error('/w/a.le: line 9: Logical English: after'), { reason: 'after', line: 9, file: '/w/a.le' });
+const sentence = {
+  kind: 'clause',
+  file: '/w/a.le',
+  tokens: [token(0, 'x')],
+  trace: [{ tokens: [token(0, 'x')], template: null, fills: [] }],
+};
+const thrown = Object.assign(new Error('/w/a.le: line 9: Logical English: after'), {
+  reason: 'after',
+  line: 9,
+  file: '/w/a.le',
+});
 const run = () => analyze([{ path: '/w/a.le', text: 'x' }], () => '');
 
 describe('analyze: errors thrown by eyemind', () => {

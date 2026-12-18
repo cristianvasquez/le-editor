@@ -3,6 +3,6 @@
 !readme.md
 !LICENSE
 !language-configuration.json
-!dist/extension.js
+!dist/extension.cjs
 !dist/server.cjs
 !dist/third-party-notices.txt

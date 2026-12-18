@@ -14,7 +14,9 @@ const run = (cwd, command, args, env = process.env) => {
   try {
     execFileSync(command, args, { cwd, env, stdio: 'inherit' });
   } catch (error) {
-    console.error(`update-plugins: "${command} ${args.join(' ')}" failed in ${cwd} (${error.status === null ? error.signal ?? error.message : `exit ${error.status}`}); the steps after it did not run`);
+    console.error(
+      `update-plugins: "${command} ${args.join(' ')}" failed in ${cwd} (${error.status === null ? (error.signal ?? error.message) : `exit ${error.status}`}); the steps after it did not run`,
+    );
     process.exit(1);
   }
 };
@@ -40,16 +42,18 @@ const before = hasGit ? snapshot(root) : new Map();
 
 const palette = process.argv.slice(2);
 const env = { ...process.env, LE_LANGUAGE_SERVER: server };
-run(root, process.execPath, [join(root, 'scripts/sync-grammar.mjs'), ...palette]);
+run(root, process.execPath, [join(root, 'scripts/sync-grammar.js'), ...palette]);
 run(server, 'pnpm', ['build']);
-run(vscode, process.execPath, ['scripts/sync.mjs'], env);
-run(zed, process.execPath, ['scripts/sync.mjs'], env);
+run(vscode, process.execPath, ['scripts/sync.js'], env);
+run(zed, process.execPath, ['scripts/sync.js'], env);
 run(vscode, 'pnpm', ['install-extension'], env);
 
 if (hasGit) {
   console.log('\nChanged by this run (not committed):');
   const now = snapshot(root);
-  const paths = [...new Set([...before.keys(), ...now.keys()])].filter((path) => before.get(path) !== now.get(path)).sort();
+  const paths = [...new Set([...before.keys(), ...now.keys()])]
+    .filter((path) => before.get(path) !== now.get(path))
+    .sort();
   if (paths.length === 0) console.log('  nothing');
   else for (const path of paths) console.log(`  ${path}`);
 }

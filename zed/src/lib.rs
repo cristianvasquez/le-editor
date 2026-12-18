@@ -2,7 +2,7 @@
 use zed_extension_api as zed;
 
 const SERVER: &str = "le-language-server";
-/// The server of a checkout. scripts/sync.mjs sets LE_SERVER_PATH when it builds the extension. Without it, the server comes from npm.
+/// The server of a checkout. scripts/sync.js sets LE_SERVER_PATH when it builds the extension. Without it, the server comes from npm.
 const CHECKOUT_SERVER: Option<&str> = option_env!("LE_SERVER_PATH");
 
 struct Le;
